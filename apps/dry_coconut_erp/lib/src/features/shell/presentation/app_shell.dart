@@ -798,6 +798,7 @@ class _SideNavTile extends StatelessWidget {
         : '$label · ${l10n.plannedForPhase(module.phase)}';
 
     return Padding(
+      key: ValueKey<String>('nav-${destination.name}'),
       padding: const EdgeInsets.symmetric(vertical: 1.5),
       child: expanded ? content : Tooltip(message: tooltip, child: content),
     );
@@ -893,6 +894,7 @@ class _MobileNavigation extends StatelessWidget {
       destinations: <Widget>[
         for (final destination in NavDestination.mobile)
           NavigationDestination(
+            key: ValueKey<String>('nav-${destination.name}'),
             icon: Icon(destination.icon),
             selectedIcon: Icon(destination.selectedIcon),
             label: destination.shortLabel(l10n),

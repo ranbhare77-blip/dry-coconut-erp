@@ -36,7 +36,7 @@ void main() {
   ) async {
     await pumpErpApp(tester);
 
-    await tester.tap(find.text('Module catalogue').first);
+    await tester.tap(find.byKey(const ValueKey<String>('nav-modules')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('modules-page')), findsOneWidget);
@@ -104,7 +104,7 @@ void main() {
   ) async {
     final preferences = await pumpErpApp(tester);
 
-    await tester.tap(find.text('Settings').first);
+    await tester.tap(find.byKey(const ValueKey<String>('nav-settings')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('settings-page')), findsOneWidget);
 
@@ -168,13 +168,13 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byKey(const Key('dashboard-page')), findsOneWidget);
 
-    await tester.tap(find.text('Sales').last);
+    await tester.tap(find.byKey(const ValueKey<String>('nav-sales')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('module-detail-page')), findsOneWidget);
     expect(find.text('Phase 5'), findsWidgets);
 
-    await tester.tap(find.text('Dashboard').last);
+    await tester.tap(find.byKey(const ValueKey<String>('nav-dashboard')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('dashboard-page')), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -203,7 +203,8 @@ void main() {
     containerOf(tester).read(appRouterProvider).go('/missing-page');
     await tester.pumpAndSettle();
 
-    expect(find.text('Page not found'), findsOneWidget);
+    expect(find.byKey(const Key('not-found-page')), findsOneWidget);
+    expect(find.text('Page not found'), findsWidgets);
     expect(find.text('Go to dashboard'), findsOneWidget);
     await tester.tap(find.text('Go to dashboard'));
     await tester.pumpAndSettle();

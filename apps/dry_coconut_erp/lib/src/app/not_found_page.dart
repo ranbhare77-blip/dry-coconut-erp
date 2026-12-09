@@ -14,6 +14,7 @@ class NotFoundPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Center(
+      key: const Key('not-found-page'),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: EmptyState(

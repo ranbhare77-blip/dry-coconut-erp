@@ -28,8 +28,14 @@ Future<SharedPreferences> pumpErpApp(
 }) async {
   SharedPreferences.setMockInitialValues(initialPreferences);
   final preferences = await SharedPreferences.getInstance();
-  await tester.binding.setSurfaceSize(size);
-  addTearDown(() => tester.binding.setSurfaceSize(null));
+  // `setSurfaceSize` only changes the render view constraints. MediaQuery reads
+  // the FlutterView directly, so the view metrics must change as well.
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
 
   await tester.pumpWidget(
     ProviderScope(
