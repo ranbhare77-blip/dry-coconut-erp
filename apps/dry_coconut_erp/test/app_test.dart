@@ -1,0 +1,212 @@
+import 'package:dry_coconut_erp/src/app/app_router.dart';
+import 'package:dry_coconut_erp/src/features/settings/application/settings_controller.dart';
+import 'package:dry_coconut_erp/src/localization/app_localizations.dart';
+import 'package:erp_core/erp_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'test_helpers.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadAppFonts);
+
+  testWidgets('dashboard renders an honest zero-activity workspace', (
+    tester,
+  ) async {
+    await pumpErpApp(tester);
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byKey(const Key('dashboard-page'))),
+    );
+    final financialYear = FinancialYear.forDate(DateTime.now()).label;
+
+    expect(find.byKey(const Key('dashboard-page')), findsOneWidget);
+    expect(find.text(l10n.dashboardTitle), findsOneWidget);
+    expect(find.text(financialYear), findsWidgets);
+    expect(find.text('—'), findsNWidgets(6));
+    expect(find.text(l10n.dashboardNoActivity), findsWidgets);
+    expect(find.text(l10n.dashboardChecklistTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('module catalogue filters, searches and opens a plan', (
+    tester,
+  ) async {
+    await pumpErpApp(tester);
+
+    await tester.tap(find.text('Module catalogue').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('modules-page')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('module-card-dashboard')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('module-card-purchases')),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byKey(const Key('module-search')), 'purchases');
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('module-card-purchases')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('module-card-sales')),
+      findsNothing,
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('module-card-purchases')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('module-detail-page')), findsOneWidget);
+    expect(find.text('Phase 5'), findsWidgets);
+    expect(find.text('Purchases'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Back to catalogue').first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('modules-page')), findsOneWidget);
+  });
+
+  testWidgets('language and theme can be changed from the shell', (
+    tester,
+  ) async {
+    final preferences = await pumpErpApp(tester);
+
+    await tester.tap(find.byKey(const Key('language-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('मराठी').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('व्यवसायाचा आढावा'), findsOneWidget);
+    expect(find.text('डॅशबोर्ड'), findsWidgets);
+    expect(preferences.getString(SettingsController.languageKey), 'mr');
+
+    await tester.tap(find.byKey(const Key('theme-toggle')));
+    await tester.pumpAndSettle();
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+    expect(preferences.getString(SettingsController.themeKey), 'dark');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('settings persists choices and resets to defaults', (
+    tester,
+  ) async {
+    final preferences = await pumpErpApp(tester);
+
+    await tester.tap(find.text('Settings').first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings-page')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('theme-dark')));
+    await tester.pumpAndSettle();
+    expect(preferences.getString(SettingsController.themeKey), 'dark');
+
+    await tester.tap(find.byKey(const Key('language-marathi')));
+    await tester.pumpAndSettle();
+    expect(find.text('सेटिंग्ज'), findsWidgets);
+    expect(preferences.getString(SettingsController.languageKey), 'mr');
+
+    await tester.tap(find.byKey(const Key('reset-preferences')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('reset-confirm')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('reset-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(preferences.getString(SettingsController.themeKey), isNull);
+    expect(preferences.getString(SettingsController.languageKey), isNull);
+    expect(find.text('English'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Ctrl+K opens the palette and Enter opens the first result', (
+    tester,
+  ) async {
+    await pumpErpApp(tester);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('command-palette-input')), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('command-palette-input')),
+      'GST',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('palette-module-gst')),
+      findsOneWidget,
+    );
+
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('module-detail-page')), findsOneWidget);
+    expect(find.text('Phase 7'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('compact layout uses bottom navigation and keeps pages usable', (
+    tester,
+  ) async {
+    await pumpErpApp(tester, size: const Size(390, 844));
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const Key('dashboard-page')), findsOneWidget);
+
+    await tester.tap(find.text('Sales').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('module-detail-page')), findsOneWidget);
+    expect(find.text('Phase 5'), findsWidgets);
+
+    await tester.tap(find.text('Dashboard').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dashboard-page')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('persisted dark theme and Marathi load at startup', (
+    tester,
+  ) async {
+    await pumpErpApp(
+      tester,
+      initialPreferences: <String, Object>{
+        SettingsController.themeKey: 'dark',
+        SettingsController.languageKey: 'mr',
+      },
+    );
+
+    expect(find.text('व्यवसायाचा आढावा'), findsOneWidget);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('unknown routes show a not-found page inside the shell', (
+    tester,
+  ) async {
+    await pumpErpApp(tester);
+    containerOf(tester).read(appRouterProvider).go('/missing-page');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Page not found'), findsOneWidget);
+    expect(find.text('Go to dashboard'), findsOneWidget);
+    await tester.tap(find.text('Go to dashboard'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dashboard-page')), findsOneWidget);
+  });
+}

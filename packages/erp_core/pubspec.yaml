@@ -1,0 +1,14 @@
+name: erp_core
+description: Pure Dart domain primitives for the Dry Coconut ERP accounting engine.
+version: 0.1.0
+publish_to: "none"
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  meta: ^1.16.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  test: ^1.25.15

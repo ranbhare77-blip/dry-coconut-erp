@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Dry Coconut ERP (Windows)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "apps/dry_coconut_erp",
+      "program": "lib/main.dart",
+      "deviceId": "windows"
+    },
+    {
+      "name": "Dry Coconut ERP (Android)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "apps/dry_coconut_erp",
+      "program": "lib/main.dart",
+      "deviceId": "android"
+    },
+    {
+      "name": "Dry Coconut ERP (Windows, profile)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "apps/dry_coconut_erp",
+      "program": "lib/main.dart",
+      "deviceId": "windows",
+      "flutterMode": "profile"
+    }
+  ]
+}

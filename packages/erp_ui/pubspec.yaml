@@ -1,0 +1,16 @@
+name: erp_ui
+description: Brand, theme, responsive layout and shared widgets for the Dry Coconut ERP.
+version: 0.1.0
+publish_to: "none"
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

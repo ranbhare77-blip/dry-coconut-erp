@@ -1,0 +1,44 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/doc/api/
+**/generated_plugin_registrant.dart
+*.iml
+.idea/
+.vscode/*.log
+
+# Resolved workspace state
+pubspec_overrides.yaml
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+
+# Installed toolchain / local SDKs
+flutter_sdk/
+.fvm/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Android local state
+apps/dry_coconut_erp/android/local.properties
+apps/dry_coconut_erp/android/.gradle/
+apps/dry_coconut_erp/android/captures/
+
+# Windows build state
+apps/dry_coconut_erp/windows/flutter/ephemeral/
+apps/dry_coconut_erp/windows/x64/
+apps/dry_coconut_erp/windows/runner/Debug/
+apps/dry_coconut_erp/windows/runner/Release/
