@@ -27,7 +27,10 @@ void main() {
 
     expect(find.byKey(const Key('dashboard-page')), findsOneWidget);
     expect(find.text(l10n.dashboardTitle), findsOneWidget);
-    expect(find.text(financialYear), findsWidgets);
+    expect(
+      find.text('${l10n.dashboardFinancialYear} $financialYear'),
+      findsWidgets,
+    );
     expect(find.text(l10n.dashboardChecklistTitle), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

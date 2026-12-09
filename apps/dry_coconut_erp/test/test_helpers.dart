@@ -92,6 +92,7 @@ Future<SharedPreferences> pumpErpApp(
   Size size = const Size(1400, 900),
   WorkspaceMetadata? workspace,
   StorageDiagnosticsRepository? storageRepository,
+  bool signInAsOwner = true,
 }) async {
   SharedPreferences.setMockInitialValues(initialPreferences);
   final preferences = await SharedPreferences.getInstance();
@@ -122,6 +123,10 @@ Future<SharedPreferences> pumpErpApp(
     ),
   );
   await tester.pumpAndSettle();
+  if (signInAsOwner) {
+    await signInTestOwner(tester);
+    await tester.pumpAndSettle();
+  }
   return preferences;
 }
 
@@ -133,8 +138,16 @@ ProviderContainer containerOf(WidgetTester tester) {
 }
 
 /// Creates an owner against the in-memory repository and signs the session in.
+/// Idempotent: returns the current user when a session is already active.
 Future<AppUser> signInTestOwner(WidgetTester tester) async {
   final container = containerOf(tester);
+  final current = container
+      .read(sessionControllerProvider)
+      .valueOrNull
+      ?.currentUser;
+  if (current != null) {
+    return current;
+  }
   final controller = container.read(sessionControllerProvider.notifier);
   return controller.createOwner(name: 'Test Owner', pin: '1234');
 }
