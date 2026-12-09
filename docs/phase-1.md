@@ -48,7 +48,7 @@ Expected artifacts:
 - `build/app/outputs/flutter-apk/app-debug.apk`
 - `build/windows/x64/runner/Release/dry_coconut_erp.exe`
 
-The same steps run in `.github/workflows/phase1-verification.yml`.
+The same steps run in `.github/workflows/verification.yml`.
 
 ## Manual smoke test — Windows
 
@@ -93,7 +93,7 @@ Repeat the checks that apply to a phone/tablet:
 ## Verification status
 
 Automated verification runs on Flutter 3.35.1 in GitHub Actions
-(`.github/workflows/phase1-verification.yml`). The latest run on `main` passed
+(`.github/workflows/verification.yml`). The latest run on `main` passed
 every gate:
 
 | Gate | Result |

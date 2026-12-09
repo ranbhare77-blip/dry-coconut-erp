@@ -63,6 +63,16 @@ Phase 1 remains delivered: the three-package monorepo, premium white / charcoal
 searchable 30-module catalogue, command palette, startup error screen, and
 tested money, GST, GSTIN, financial-year and permission primitives.
 
+## Download Phase 2
+
+- **Android arm64 APK (recommended):**
+  [DryCoconutERP-Phase2-arm64-v8a.apk](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v0.2.0-phase2/DryCoconutERP-Phase2-arm64-v8a.apk)
+- **All APKs, checksums and Windows zip:**
+  [Phase 2 release](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/tag/v0.2.0-phase2)
+
+Requires Android 7.0 or newer. The release is debug-signed for direct
+sideloading, not Play Store distribution.
+
 ## Quick start
 
 ### Requirements

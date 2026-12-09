@@ -193,6 +193,22 @@ The automated migration tests use fixtures for that reason.
 - The generated `app_database.g.dart` file is committed so builds do not require
   code generation. CI regenerates it and fails on any diff.
 
+## Release artifacts
+
+Phase 2 is published as GitHub release
+[`v0.2.0-phase2`](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/tag/v0.2.0-phase2):
+
+| Platform | File | SHA-256 |
+| --- | --- | --- |
+| Android arm64 (recommended) | `DryCoconutERP-Phase2-arm64-v8a.apk` | `cf5c8c1799c41fa897a8ebb506bb21c79a6481799027de9c33274d5a1fba7071` |
+| Android 32-bit ARM | `DryCoconutERP-Phase2-armeabi-v7a.apk` | `8420cb45ae9c1d06dadea70ead00e6996ce0c39d75202b3c00613eabc1a09fef` |
+| Android x86_64 emulator | `DryCoconutERP-Phase2-x86_64.apk` | `c17c70691cc3747bd45db82f08d2c8b5478586cdc5571ddeb417cf3f03d94d86` |
+| Windows x64 | `DryCoconutERP-Phase2-Windows-x64.zip` | `654978ae7ff251dcdffc9349a977a067f2edd83b34184b2172a9617b51535c11` |
+
+Android APKs require Android 7.0 (API 24) or newer and use debug signing for
+sideloading. The Windows zip must be extracted as a folder and started with
+`dry_coconut_erp.exe`.
+
 ## Verification
 
 ```bash
