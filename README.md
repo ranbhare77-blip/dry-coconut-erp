@@ -6,12 +6,13 @@ An offline-first trading and accounting workspace for a dry coconut wholesale
 business, built as one adaptive Flutter application for **Windows** and
 **Android**.
 
-**Current delivery: Phase 2 — Local data foundation.** Phase 1 built the
-architecture, design system, bilingual shell and domain primitives. Phase 2
-adds the versioned SQLite database, data-preserving migrations, repository
-implementations and on-device integrity diagnostics. Business modules are not
-pretended: every financial figure stays blank until the transactional phases
-are delivered.
+**Current delivery: v1.0.0 — the complete ERP.** All ten phases are delivered:
+PIN sign-in and roles, company and party/product/warehouse masters, purchase
+and sale documents with returns, weighted-average inventory, cash/bank
+vouchers and journals, approvals, GST and the full financial-report set,
+financial-year control, a hash-chained audit trail and verified backup/restore
+— in English and Marathi, on Windows and Android. Business data is stored
+locally in SQLite; figures are computed from real records only.
 
 [![Verification](https://github.com/ranbhare77-blip/dry-coconut-erp/actions/workflows/verification.yml/badge.svg)](https://github.com/ranbhare77-blip/dry-coconut-erp/actions/workflows/verification.yml)
 
@@ -31,47 +32,62 @@ Three other rules are fixed from the start:
 - Business data lives on the device. The app works without a network and never
   fabricates records to fill a screen.
 
-## What Phase 2 delivers
+## What v1.0.0 delivers
 
-- A **pure Dart `erp_data` package** built on Drift 2.31 and SQLite, with the
-  schema isolated from application code.
-- Versioned schema **v2**: workspace metadata plus financial-year document
-  sequences.
-- A tested **schema v1 → v2 migration** that preserves every existing row and
-  records the upgrade in the database.
-- A **pre-upgrade file backup** written and length-verified in `backups/` before
-  Drift runs any migration.
-- A **file guard** that refuses foreign SQLite files, unversioned files with user
-  tables, and databases created by a newer app build.
-- WAL journaling, `synchronous = FULL`, foreign keys and a busy timeout for
-  durable local accounting writes.
-- **Atomic, gap-free document numbering** per document type and financial year,
-  proven by concurrent allocation tests.
-- Stable workspace identity (installation UUID, created and last-opened times)
-  stored in SQLite.
-- A read-only **Local database** card in Settings with schema version, SQLite
-  version, journal mode, file size, installation ID and a full integrity check
-  in English and Marathi.
-- 37 new persistence and domain tests, plus a widget test for the storage card.
+- **Identity and approvals:** owner setup with PIN sign-in, owner / accountant /
+  staff roles with permission gates, and an approvals queue. Document and
+  voucher numbers are allocated only on approval; drafts never consume one.
+- **Masters:** company profile, customers and suppliers, products with GST and
+  per-unit rates, and warehouses.
+- **Trading:** purchase / sale documents and returns. KG, pieces and bags are
+  recorded independently on every line. Approving a document posts its journal
+  and stock movements atomically; reversals post reversing entries.
+- **Inventory:** perpetual weighted-average-cost stock per warehouse, stock
+  movements and low-stock views.
+- **Money:** receipt / payment / expense vouchers against treasury cash and
+  bank accounts, voucher allocations, and balanced manual journals over a
+  seeded chart of accounts.
+- **Reports:** GST, trial balance, trading account, profit & loss, balance
+  sheet, outstanding invoices and financial-year close/reopen (1 Apr – 31 Mar).
+- **Safety:** SHA-256 hash-chained audit log, verified SQLite backups and
+  restore, and a Settings storage card with live integrity diagnostics.
+- **Data foundation:** pure-Dart `erp_data` on Drift 2.31 / SQLite, schema
+  **v3** with tested v1 → v2 → v3 data-preserving migrations, a verified
+  pre-upgrade backup, an application-id file guard, and atomic gap-free
+  document numbering. See [docs/phase-3-10.md](docs/phase-3-10.md) for the
+  phase map, migration notes and rollback procedure.
 
-Phase 2 deliberately has **no customer, product, purchase or sales screens**.
-Those are Phase 4 and Phase 5. The database currently stores only the
-foundation needed to build them safely.
+Phase 1 remains the foundation: the three-package monorepo, premium white /
+charcoal / orange theme, adaptive Windows/Android shell, English and Marathi
+interfaces, the searchable 30-module catalogue, command palette, startup error
+screen, and tested money, GST, GSTIN, financial-year and permission primitives.
 
-Phase 1 remains delivered: the three-package monorepo, premium white / charcoal
-/ orange theme, adaptive Windows/Android shell, English and Marathi interfaces,
-searchable 30-module catalogue, command palette, startup error screen, and
-tested money, GST, GSTIN, financial-year and permission primitives.
+## Download v1.0.0
 
-## Download Phase 2
+- **Android arm64 APK (recommended for most phones):**
+  [DryCoconutERP-v1.0.0-arm64-v8a.apk](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v1.0.0/DryCoconutERP-v1.0.0-arm64-v8a.apk)
+- **Android armeabi-v7a APK (older 32-bit devices):**
+  [DryCoconutERP-v1.0.0-armeabi-v7a.apk](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v1.0.0/DryCoconutERP-v1.0.0-armeabi-v7a.apk)
+- **Android x86_64 APK (emulators):**
+  [DryCoconutERP-v1.0.0-x86_64.apk](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v1.0.0/DryCoconutERP-v1.0.0-x86_64.apk)
+- **Windows:**
+  [DryCoconutERP-v1.0.0-Windows-x64.zip](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v1.0.0/DryCoconutERP-v1.0.0-Windows-x64.zip)
+  (extract and run `dry_coconut_erp.exe`)
+- **All assets and checksums:** [v1.0.0 release](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/tag/v1.0.0)
 
-- **Android arm64 APK (recommended):**
-  [DryCoconutERP-Phase2-arm64-v8a.apk](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v0.2.0-phase2/DryCoconutERP-Phase2-arm64-v8a.apk)
-- **All APKs, checksums and Windows zip:**
-  [Phase 2 release](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/tag/v0.2.0-phase2)
+SHA-256 checksums:
 
-Requires Android 7.0 or newer. The release is debug-signed for direct
-sideloading, not Play Store distribution.
+| File | SHA-256 |
+| --- | --- |
+| `DryCoconutERP-v1.0.0-arm64-v8a.apk` | `f382e7fd922ca037cddce02725309d3add5d0b97ebb9c821f4716b4c08d6dd7d` |
+| `DryCoconutERP-v1.0.0-armeabi-v7a.apk` | `3c5fa7b74e2a3204affd3f876a64141fe0b9ff64ee9cee5bd055b2812eeee8b6` |
+| `DryCoconutERP-v1.0.0-x86_64.apk` | `bef0036b24700588c976ac590011b224378da2553327b76ab2ac76faf918ba91` |
+| `DryCoconutERP-v1.0.0-Windows-x64.zip` | `8cf0e36711ab5bcabde1160e57ed43dfee18245410c01e21da094a52524b0279` |
+
+Requires Android 7.0 or newer. The APKs are debug-signed for direct
+sideloading, not Play Store distribution. Installing v1.0.0 over a 0.x build
+keeps the existing workspace (the database migrates to schema v3 in place);
+create a backup in the app before upgrading.
 
 ## Quick start
 
@@ -132,7 +148,7 @@ Or from the repository root:
 
 ## Tests and analysis
 
-Run the full Phase 2 gate:
+Run the full verification gate:
 
 ```bash
 ./scripts/verify.sh
@@ -211,12 +227,13 @@ The workspace database is created under the platform application-support
 directory as `dry_coconut_erp.sqlite`. On Android this is inside the app's
 private storage; on Windows it is under the user's application data folder.
 
-- Schema version: **2**.
+- Schema version: **3**.
 - Journal mode: **WAL** with `synchronous = FULL`.
 - Ownership: SQLite `application_id = 0x44434552`.
-- Upgrades: forward-only, with a verified copy in `backups/` first.
+- Upgrades: forward-only (v1 → v2 → v3), with a verified copy in `backups/` first.
 - Rollback: restore the pre-upgrade backup manually while the app is closed. The
-  full procedure is in [docs/phase-2.md](docs/phase-2.md).
+  full procedure is in [docs/phase-3-10.md](docs/phase-3-10.md) and
+  [docs/phase-2.md](docs/phase-2.md).
 
 Open **Settings → Local database** to run a quick check, trigger a full
 `integrity_check`, and read the read-only storage diagnostics.
@@ -238,7 +255,7 @@ dry-coconut-erp/
 │       │   └── src/
 │       │       ├── app/        # MaterialApp, GoRouter, error screens
 │       │       ├── core/       # config and native window service
-│       │       ├── features/   # dashboard, modules, settings, shell
+│       │       ├── features/   # dashboard, trading, accounting, reports, shell
 │       │       └── localization/
 │       ├── android/
 │       ├── windows/
@@ -251,7 +268,8 @@ dry-coconut-erp/
 ├── docs/
 │   ├── architecture.md
 │   ├── phase-1.md
-│   └── phase-2.md
+│   ├── phase-2.md
+│   └── phase-3-10.md
 ├── scripts/                    # verify and run helpers
 └── .github/workflows/          # verification, Android and Windows CI
 ```
@@ -260,11 +278,11 @@ dry-coconut-erp/
 
 | Area | Current behaviour |
 | --- | --- |
-| Dashboard | Financial year, zeroed KPIs marked “No posted activity”, Phase 2 verification checklist and roadmap. No sample numbers. |
-| Module catalogue | All 30 modules, search, availability filters, phase badges; planned modules open their delivery plan. |
-| Navigation | Desktop sidebar, medium rail, mobile bottom bar; planned destinations are visibly locked. |
+| Dashboard | Financial year, today/month KPI figures from posted records, quick actions and the setup checklist. No sample numbers. |
+| Module catalogue | All 30 modules, search and phase badges; every module opens its working workspace screen. |
+| Navigation | Desktop sidebar, medium rail, mobile bottom bar; destinations respect the signed-in user's permissions. |
 | Command palette | `Ctrl+K` / `Cmd+K`; search pages and modules; Enter opens the first result; theme and language actions. |
-| Settings | System/light/dark theme, English/Marathi, live local database diagnostics, device details, confirmed preference reset. |
+| Settings | Signed-in account with sign-out, system/light/dark theme, English/Marathi, live local database diagnostics, device details, confirmed preference reset. |
 | Startup failure | A real error screen with retry and copyable technical details; a database that cannot open is never bypassed silently. |
 
 ## Business domain guardrails
@@ -279,8 +297,9 @@ dry-coconut-erp/
 - **Financial year:** 1 April to 31 March, with an exclusive 1 April end boundary.
 - **Document numbers:** Allocated atomically, scoped to a document type and
   financial year, and never reset by a later ensure call.
-- **Permissions:** Default owner/accountant/staff permission sets exist now. The
-  server will remain the final authority once authentication arrives.
+- **Permissions:** Owner, accountant and staff roles gate screens and actions
+  locally. Sign-in uses a salted PBKDF2 PIN stored on the device; there is no
+  server account.
 
 ## Roadmap
 
@@ -288,22 +307,24 @@ dry-coconut-erp/
 | --- | --- | --- |
 | 1 | Foundation, shell, design system, domain primitives, CI | Delivered |
 | 2 | SQLite + Drift database, migrations, repository implementations | Delivered |
-| 3 | Identity, roles, approvals | Planned |
-| 4 | Company, customers, suppliers, products | Planned |
-| 5 | Purchases, sales, returns | Planned |
-| 6 | Inventory, warehouses, stock adjustments | Planned |
-| 7 | Cash, bank, payments, expenses, GST | Planned |
-| 8 | Accounting, general ledger, approvals | Planned |
-| 9 | Trial balance, trading account, P&L, balance sheet, outstanding, FY control | Planned |
-| 10 | Audit logs, backup, reports | Planned |
+| 3 | Identity, roles, approvals | Delivered |
+| 4 | Company, customers, suppliers, products | Delivered |
+| 5 | Purchases, sales, returns | Delivered |
+| 6 | Inventory, warehouses, stock adjustments | Delivered |
+| 7 | Cash, bank, payments, expenses, GST | Delivered |
+| 8 | Accounting, general ledger, approvals | Delivered |
+| 9 | Trial balance, trading account, P&L, balance sheet, outstanding, FY control | Delivered |
+| 10 | Audit logs, backup, reports | Delivered |
 
-Each phase must be complete, tested and documented before the next starts.
+Each phase was completed, tested and documented before the next started; all
+ten are included in the v1.0.0 release above.
 
 ## Documentation
 
 - [Architecture and decisions](docs/architecture.md)
 - [Phase 1 delivery and manual smoke test](docs/phase-1.md)
 - [Phase 2 persistence, migrations and rollback](docs/phase-2.md)
+- [Phase 3–10 delivery, schema v3 migrations and rollback](docs/phase-3-10.md)
 
 ## Fonts
 
