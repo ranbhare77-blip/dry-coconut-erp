@@ -72,6 +72,12 @@ enum NavDestination {
     NavDestination.settings => l10n.navSettings,
   };
 
+  /// Compact label for narrow bottom navigation bars.
+  String shortLabel(AppLocalizations l10n) => switch (this) {
+    NavDestination.modules => l10n.navModulesShort,
+    _ => label(l10n),
+  };
+
   /// Planned destinations open their honest module plan until the module ships.
   String? get plannedModuleId => switch (this) {
     NavDestination.purchases => 'purchases',

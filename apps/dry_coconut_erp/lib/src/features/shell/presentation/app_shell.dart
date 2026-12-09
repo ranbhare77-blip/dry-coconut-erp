@@ -49,7 +49,6 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final windowClass = AppBreakpoints.of(context);
     final isCompact = windowClass == WindowClass.compact;
     final destination = destinationForLocation(widget.location);
@@ -616,6 +615,15 @@ class _SideNavigation extends StatelessWidget {
                       selected: destination == item,
                       expanded: expanded,
                     ),
+                  if (expanded)
+                    const SizedBox(height: AppSpacing.md)
+                  else
+                    const _RailDivider(),
+                  _SideNavTile(
+                    destination: NavDestination.settings,
+                    selected: destination == NavDestination.settings,
+                    expanded: expanded,
+                  ),
                 ],
               ),
             ),
@@ -886,7 +894,7 @@ class _MobileNavigation extends StatelessWidget {
           NavigationDestination(
             icon: Icon(destination.icon),
             selectedIcon: Icon(destination.selectedIcon),
-            label: destination.label(l10n),
+            label: destination.shortLabel(l10n),
           ),
       ],
     );

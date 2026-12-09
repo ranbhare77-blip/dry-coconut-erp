@@ -40,13 +40,7 @@ jobs:
           flutter pub get
 
       - name: Verify formatting
-        continue-on-error: true
-        run: |
-          dart format apps packages
-          if ! git diff --quiet; then
-            echo "::warning::Formatting differs from Dart 3.9. Diff follows:"
-            git diff
-          fi
+        run: dart format --output=none --set-exit-if-changed apps packages
 
       - name: Analyze core package
         working-directory: packages/erp_core

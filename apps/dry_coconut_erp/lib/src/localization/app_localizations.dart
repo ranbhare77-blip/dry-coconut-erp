@@ -59,6 +59,7 @@ final class AppLocalizations {
 
   String get navDashboard => _pick('Dashboard', 'डॅशबोर्ड');
   String get navModules => _pick('Module catalogue', 'मॉड्यूल कॅटलॉग');
+  String get navModulesShort => _pick('Modules', 'मॉड्यूल्स');
   String get navPurchases => _pick('Purchases', 'खरेदी');
   String get navSales => _pick('Sales', 'विक्री');
   String get navInventory => _pick('Inventory', 'साठा');
@@ -493,15 +494,20 @@ final class AppLocalizations {
     'customers':
         'Customer ledger with GSTIN, credit terms and contact history.',
     'suppliers': 'Supplier ledger, purchase terms and payables context.',
-    'products': 'Dry coconut grades, packing variants and independent KG, piece and bag units.',
-    'purchases': 'Purchase invoices with taxable value, GST split, freight and payment status.',
-    'sales': 'Sales invoices with batch-level stock impact and outstanding tracking.',
+    'products':
+        'Dry coconut grades, packing variants and independent KG, piece and bag units.',
+    'purchases':
+        'Purchase invoices with taxable value, GST split, freight and payment status.',
+    'sales':
+        'Sales invoices with batch-level stock impact and outstanding tracking.',
     'purchase_returns':
         'Debit notes that reverse purchases and restore stock accurately.',
     'sales_returns': 'Credit notes with GST reversal and stock re-entry.',
-    'inventory': 'Weighted-average valuation across KG, pieces and bags without forced conversion.',
+    'inventory':
+        'Weighted-average valuation across KG, pieces and bags without forced conversion.',
     'warehouses': 'Godown-wise stock locations, transfers and availability.',
-    'stock_adjustments': 'Audited corrections for shrinkage, damage and physical count variance.',
+    'stock_adjustments':
+        'Audited corrections for shrinkage, damage and physical count variance.',
     'cash': 'Cash book with receipts, payments and daily closing balance.',
     'bank': 'Bank accounts, reconciliations and transaction matching.',
     'payments':
@@ -543,7 +549,8 @@ final class AppLocalizations {
     'sales': 'बॅचनिहाय साठा परिणाम आणि बाकी नोंदीसह विक्री बीजके.',
     'purchase_returns': 'खरेदी उलटवून साठा अचूकपणे परत आणणारी डेबिट नोट्स.',
     'sales_returns': 'जीएसटी उलट आणि साठा पुनर्नोंदीसह क्रेडिट नोट्स.',
-    'inventory': 'किलो, नग आणि पोतींसाठी सक्तीच्या रूपांतरणाशिवाय भारित सरासरी मूल्यांकन.',
+    'inventory':
+        'किलो, नग आणि पोतींसाठी सक्तीच्या रूपांतरणाशिवाय भारित सरासरी मूल्यांकन.',
     'warehouses': 'गोदामनिहाय साठा स्थाने, बदली आणि उपलब्धता.',
     'stock_adjustments':
         'घट, नुकसान आणि प्रत्यक्ष मोजणीतील फरकासाठी ऑडिट केलेले साठा दुरुस्ती.',
