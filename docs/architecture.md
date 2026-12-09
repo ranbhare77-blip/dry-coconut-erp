@@ -53,7 +53,8 @@ business code. `Money.fromRupees(num)` exists only for seeds and tests.
 ### `packages/erp_ui` — design system
 
 - Brand palette in `app_colors.dart`.
-- Light and dark Material 3 themes with warm paper, charcoal and orange tokens.
+- Light and dark Material 3 themes with green-tinted paper, deep coconut
+  green and lime tokens (Anjana Traders demo palette).
 - Typography with Manrope for Latin and Noto Sans Devanagari as a fallback.
 - Shared components: `AppCard`, `AppBadge`, `AppLogo`/`BrandMark`,
   `PageHeader`, `SectionHeader`, `EmptyState`.
@@ -161,10 +162,11 @@ module ships, its route replaces the module-plan mapping.
 | --- | --- |
 | `< 840` | Top bar + bottom `NavigationBar` |
 | `840–1199` | 84 px icon rail |
-| `≥ 1200` | 256 px labelled sidebar |
+| `≥ 1200` | 248 px labelled sidebar |
 
-The sidebar is intentionally charcoal in both light and dark themes, giving the
-ERP a stable anchor. Content surfaces follow the theme. Planned destinations show
+The sidebar follows the theme surface (white in light mode) with a right
+border, lime active pills, and the Anjana Traders logo on a white brand card
+at the top. Content surfaces follow the theme. Planned destinations show
 a lock and explain their phase when opened.
 
 Keyboard: `Ctrl+K` on Windows/Linux and `Cmd+K` on macOS open the command
@@ -194,22 +196,21 @@ Brand tokens:
 
 | Token | Value |
 | --- | --- |
-| Charcoal | `#171A1C` |
-| Deep charcoal | `#0F1214` |
-| Coconut orange | `#F26B1D` |
-| Deep orange (light primary) | `#C44E07` |
-| Ivory canvas | `#F6F5F1` |
-| Ink | `#191D1F` |
-| Muted ink | `#697270` |
-| Line | `#E5E1D8` |
-| Dark canvas | `#0F1214` |
-| Dark surface | `#171B1D` |
-| Dark ink | `#F2F0E9` |
+| Deep coconut green (light primary) | `#14532D` |
+| Leaf green | `#166534` |
+| Lime container | `#DCFCE7` |
+| Green-tinted canvas | `#F5F7F5` |
+| Ink | `#17231B` |
+| Muted ink | `#647067` |
+| Line | `#E4EAE5` |
+| Dark canvas | `#0B1710` |
+| Dark surface | `#122019` |
+| Dark ink | `#F2F5F2` |
 
 Both themes define the full Material 3 `ColorScheme` surfaces, controls, focus,
 scrollbar and navigation tokens. No hard-coded colour is used in page layouts
-except the fixed charcoal sidebar and the brand hero panel, which are deliberate
-brand surfaces in both themes.
+except the white sidebar logo card and the deep-green auth brand panel, which
+are deliberate brand surfaces in both themes.
 
 ## Accounting and domain decisions
 

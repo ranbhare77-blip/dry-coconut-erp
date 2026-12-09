@@ -6,7 +6,7 @@ An offline-first trading and accounting workspace for a dry coconut wholesale
 business, built as one adaptive Flutter application for **Windows** and
 **Android**.
 
-**Current delivery: v1.0.0 — the complete ERP.** All ten phases are delivered:
+**Current delivery: v1.1.0 — the complete ERP with the Anjana Traders UI.** All ten phases are delivered:
 PIN sign-in and roles, company and party/product/warehouse masters, purchase
 and sale documents with returns, weighted-average inventory, cash/bank
 vouchers and journals, approvals, GST and the full financial-report set,
@@ -32,8 +32,12 @@ Three other rules are fixed from the start:
 - Business data lives on the device. The app works without a network and never
   fabricates records to fill a screen.
 
-## What v1.0.0 delivers
+## What v1.1.0 delivers
 
+- **Anjana Traders UI:** deep coconut green on soft green-tinted paper with
+  lime accents, white sidebar with the business logo and lime active pills,
+  breadcrumb top bar, light dashboard welcome panel, demo-style KPI stat
+  cards, icon-top quick actions and a stock tip banner — light and dark.
 - **Identity and approvals:** owner setup with PIN sign-in, owner / accountant /
   staff roles with permission gates, and an approvals queue. Document and
   voucher numbers are allocated only on approval; drafts never consume one.
@@ -58,35 +62,35 @@ Three other rules are fixed from the start:
   phase map, migration notes and rollback procedure.
 
 Phase 1 remains the foundation: the three-package monorepo, premium white /
-charcoal / orange theme, adaptive Windows/Android shell, English and Marathi
+deep-green theme, adaptive Windows/Android shell, English and Marathi
 interfaces, the searchable 30-module catalogue, command palette, startup error
 screen, and tested money, GST, GSTIN, financial-year and permission primitives.
 
-## Download v1.0.0
+## Download v1.1.0
 
 - **Android arm64 APK (recommended for most phones):**
-  [DryCoconutERP-v1.0.0-arm64-v8a.apk](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v1.0.0/DryCoconutERP-v1.0.0-arm64-v8a.apk)
+  [DryCoconutERP-v1.1.0-arm64-v8a.apk](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v1.1.0/DryCoconutERP-v1.1.0-arm64-v8a.apk)
 - **Android armeabi-v7a APK (older 32-bit devices):**
-  [DryCoconutERP-v1.0.0-armeabi-v7a.apk](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v1.0.0/DryCoconutERP-v1.0.0-armeabi-v7a.apk)
+  [DryCoconutERP-v1.1.0-armeabi-v7a.apk](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v1.1.0/DryCoconutERP-v1.1.0-armeabi-v7a.apk)
 - **Android x86_64 APK (emulators):**
-  [DryCoconutERP-v1.0.0-x86_64.apk](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v1.0.0/DryCoconutERP-v1.0.0-x86_64.apk)
+  [DryCoconutERP-v1.1.0-x86_64.apk](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v1.1.0/DryCoconutERP-v1.1.0-x86_64.apk)
 - **Windows:**
-  [DryCoconutERP-v1.0.0-Windows-x64.zip](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v1.0.0/DryCoconutERP-v1.0.0-Windows-x64.zip)
+  [DryCoconutERP-v1.1.0-Windows-x64.zip](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/download/v1.1.0/DryCoconutERP-v1.1.0-Windows-x64.zip)
   (extract and run `dry_coconut_erp.exe`)
-- **All assets and checksums:** [v1.0.0 release](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/tag/v1.0.0)
+- **All assets and checksums:** [v1.1.0 release](https://github.com/ranbhare77-blip/dry-coconut-erp/releases/tag/v1.1.0)
 
 SHA-256 checksums:
 
 | File | SHA-256 |
 | --- | --- |
-| `DryCoconutERP-v1.0.0-arm64-v8a.apk` | `f382e7fd922ca037cddce02725309d3add5d0b97ebb9c821f4716b4c08d6dd7d` |
-| `DryCoconutERP-v1.0.0-armeabi-v7a.apk` | `3c5fa7b74e2a3204affd3f876a64141fe0b9ff64ee9cee5bd055b2812eeee8b6` |
-| `DryCoconutERP-v1.0.0-x86_64.apk` | `bef0036b24700588c976ac590011b224378da2553327b76ab2ac76faf918ba91` |
-| `DryCoconutERP-v1.0.0-Windows-x64.zip` | `8cf0e36711ab5bcabde1160e57ed43dfee18245410c01e21da094a52524b0279` |
+| `DryCoconutERP-v1.1.0-arm64-v8a.apk` | `113afe522ea72b418d709e32ae175548b30c4bda9f0b13e0f4928f50aed38894` |
+| `DryCoconutERP-v1.1.0-armeabi-v7a.apk` | `f68a3dca409a134b33f1d9bf03061f538d37b9d94dcdfcd4f9c0c60bd0c50476` |
+| `DryCoconutERP-v1.1.0-x86_64.apk` | `6b0061200996089841ac5dcec4b27f15f06f7a671bab8b374e13503404e5f3bd` |
+| `DryCoconutERP-v1.1.0-Windows-x64.zip` | `53ee85aea561fc5eae87357ef3361e0c7f3f9a37f6955c422bfc3dd6cf26daee` |
 
 Requires Android 7.0 or newer. The APKs are debug-signed for direct
-sideloading, not Play Store distribution. Installing v1.0.0 over a 0.x build
-keeps the existing workspace (the database migrates to schema v3 in place);
+sideloading, not Play Store distribution. Installing v1.1.0 over a previous
+build keeps the existing workspace (the database stays at schema v3);
 create a backup in the app before upgrading.
 
 ## Quick start
@@ -317,7 +321,7 @@ dry-coconut-erp/
 | 10 | Audit logs, backup, reports | Delivered |
 
 Each phase was completed, tested and documented before the next started; all
-ten are included in the v1.0.0 release above.
+ten are included in the v1.1.0 release above.
 
 ## Documentation
 
