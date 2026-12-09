@@ -14,6 +14,9 @@ Future<void> applyThemeMode(
   try {
     await ref.read(settingsControllerProvider.notifier).setThemeMode(mode);
   } on SettingsPersistenceException {
+    if (!context.mounted) {
+      return;
+    }
     _showSaveError(context);
   }
 }
@@ -26,6 +29,9 @@ Future<void> applyLanguage(
   try {
     await ref.read(settingsControllerProvider.notifier).setLanguage(language);
   } on SettingsPersistenceException {
+    if (!context.mounted) {
+      return;
+    }
     _showSaveError(context);
   }
 }
@@ -35,6 +41,9 @@ Future<bool> resetPreferences(BuildContext context, WidgetRef ref) async {
     await ref.read(settingsControllerProvider.notifier).reset();
     return true;
   } on SettingsPersistenceException {
+    if (!context.mounted) {
+      return false;
+    }
     _showSaveError(context);
     return false;
   }

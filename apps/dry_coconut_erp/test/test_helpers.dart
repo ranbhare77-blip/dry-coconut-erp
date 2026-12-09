@@ -44,5 +44,8 @@ Future<SharedPreferences> pumpErpApp(
 }
 
 ProviderContainer containerOf(WidgetTester tester) {
-  return ProviderScope.containerOf(tester.element(find.byType(ErpApp)));
+  return ProviderScope.containerOf(
+    tester.element(find.byType(ErpApp)),
+    listen: false,
+  );
 }
