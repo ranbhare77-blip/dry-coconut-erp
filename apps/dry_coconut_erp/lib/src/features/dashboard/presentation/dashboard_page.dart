@@ -850,11 +850,8 @@ class _SidePanels extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               SectionHeader(
-                title: l10n.t('Setup checklist', 'सेटअप यादी'),
-                subtitle: l10n.t(
-                  'Complete these once; the ledger stays consistent.',
-                  'हे एकदा पूर्ण करा; हिशोब सुसंगत राहील.',
-                ),
+                title: l10n.dashboardChecklistTitle,
+                subtitle: l10n.dashboardChecklistSubtitle,
                 trailing: AppBadge(
                   label: '$completed/${setup.length}',
                   tone: completed == setup.length

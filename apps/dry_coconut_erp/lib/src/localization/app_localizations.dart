@@ -160,11 +160,10 @@ final class AppLocalizations {
   String get dashboardKpiPayables => _pick('Payables', 'देय बाकी');
   String get dashboardKpiCashBank => _pick('Cash & bank', 'रोख आणि बँक');
 
-  String get dashboardChecklistTitle =>
-      _pick('Phase 2 verification', 'टप्पा 2 पडताळणी');
+  String get dashboardChecklistTitle => _pick('Setup checklist', 'सेटअप यादी');
   String get dashboardChecklistSubtitle => _pick(
-    'Local database items completed in this delivery.',
-    'या डिलिव्हरीमध्ये पूर्ण झालेले स्थानिक डेटाबेस मुद्दे.',
+    'Complete these once; the ledger stays consistent.',
+    'हे एकदा पूर्ण करा; हिशोब सुसंगत राहील.',
   );
   String checklistProgress(int done, int total) =>
       _pick('$done of $total complete', '$total पैकी $done पूर्ण');
