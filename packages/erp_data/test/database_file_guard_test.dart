@@ -57,7 +57,7 @@ void main() {
 
     expect(preparation.action, DatabaseFileAction.upgrade);
     expect(preparation.existingVersion, 1);
-    expect(preparation.targetVersion, 2);
+    expect(preparation.targetVersion, ErpDatabaseSchema.currentVersion);
     expect(preparation.backupPath, isNotNull);
     final backup = File(preparation.backupPath!);
     expect(await backup.exists(), isTrue);

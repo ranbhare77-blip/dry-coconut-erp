@@ -12,6 +12,7 @@ enum NavDestination {
   customers,
   suppliers,
   accounting,
+  approvals,
   gst,
   reports,
   settings;
@@ -25,6 +26,7 @@ enum NavDestination {
     NavDestination.customers => '/customers',
     NavDestination.suppliers => '/suppliers',
     NavDestination.accounting => '/accounting',
+    NavDestination.approvals => '/approvals',
     NavDestination.gst => '/gst',
     NavDestination.reports => '/reports',
     NavDestination.settings => '/settings',
@@ -39,6 +41,7 @@ enum NavDestination {
     NavDestination.customers => Icons.people_alt_outlined,
     NavDestination.suppliers => Icons.local_shipping_outlined,
     NavDestination.accounting => Icons.account_balance_outlined,
+    NavDestination.approvals => Icons.fact_check_outlined,
     NavDestination.gst => Icons.percent_rounded,
     NavDestination.reports => Icons.analytics_outlined,
     NavDestination.settings => Icons.tune_rounded,
@@ -53,6 +56,7 @@ enum NavDestination {
     NavDestination.customers => Icons.people_alt_rounded,
     NavDestination.suppliers => Icons.local_shipping_rounded,
     NavDestination.accounting => Icons.account_balance_rounded,
+    NavDestination.approvals => Icons.fact_check_rounded,
     NavDestination.gst => Icons.percent_rounded,
     NavDestination.reports => Icons.analytics_rounded,
     NavDestination.settings => Icons.tune_rounded,
@@ -67,6 +71,7 @@ enum NavDestination {
     NavDestination.customers => l10n.navCustomers,
     NavDestination.suppliers => l10n.navSuppliers,
     NavDestination.accounting => l10n.navAccounting,
+    NavDestination.approvals => l10n.t('Approvals', 'मंजुरी'),
     NavDestination.gst => l10n.navGst,
     NavDestination.reports => l10n.navReports,
     NavDestination.settings => l10n.navSettings,
@@ -78,21 +83,6 @@ enum NavDestination {
     _ => label(l10n),
   };
 
-  /// Planned destinations open their honest module plan until the module ships.
-  String? get plannedModuleId => switch (this) {
-    NavDestination.purchases => 'purchases',
-    NavDestination.sales => 'sales',
-    NavDestination.inventory => 'inventory',
-    NavDestination.customers => 'customers',
-    NavDestination.suppliers => 'suppliers',
-    NavDestination.accounting => 'accounting',
-    NavDestination.gst => 'gst',
-    NavDestination.reports => 'reports',
-    _ => null,
-  };
-
-  bool get isPlanned => plannedModuleId != null;
-
   static const List<NavDestination> operations = <NavDestination>[
     NavDestination.purchases,
     NavDestination.sales,
@@ -103,6 +93,7 @@ enum NavDestination {
 
   static const List<NavDestination> finance = <NavDestination>[
     NavDestination.accounting,
+    NavDestination.approvals,
     NavDestination.gst,
     NavDestination.reports,
   ];
@@ -124,10 +115,41 @@ NavDestination? destinationForLocation(String location) {
   if (location == '/modules' || location.startsWith('/modules/')) {
     return NavDestination.modules;
   }
-  for (final destination in NavDestination.values) {
-    if (destination.path == location) {
-      return destination;
-    }
+  if (location == '/purchases' || location.startsWith('/purchase-returns')) {
+    return NavDestination.purchases;
+  }
+  if (location == '/sales' || location.startsWith('/sale-returns')) {
+    return NavDestination.sales;
+  }
+  if (location == '/inventory') {
+    return NavDestination.inventory;
+  }
+  if (location == '/customers') {
+    return NavDestination.customers;
+  }
+  if (location == '/suppliers') {
+    return NavDestination.suppliers;
+  }
+  if (location == '/accounting' || location.startsWith('/accounting/')) {
+    return NavDestination.accounting;
+  }
+  if (location == '/approvals') {
+    return NavDestination.approvals;
+  }
+  if (location == '/gst') {
+    return NavDestination.gst;
+  }
+  if (location == '/reports' || location.startsWith('/reports/')) {
+    return NavDestination.reports;
+  }
+  if (location.startsWith('/settings') ||
+      location.startsWith('/users') ||
+      location.startsWith('/audit') ||
+      location.startsWith('/backup') ||
+      location.startsWith('/company') ||
+      location.startsWith('/products') ||
+      location.startsWith('/warehouses')) {
+    return NavDestination.settings;
   }
   return null;
 }

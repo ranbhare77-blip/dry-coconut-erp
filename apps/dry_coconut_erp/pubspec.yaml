@@ -1,7 +1,7 @@
 name: dry_coconut_erp
 description: Offline-first dry coconut wholesale trading ERP for Windows and Android.
 publish_to: "none"
-version: 0.2.0+2
+version: 1.0.0+10
 
 environment:
   sdk: ^3.9.0

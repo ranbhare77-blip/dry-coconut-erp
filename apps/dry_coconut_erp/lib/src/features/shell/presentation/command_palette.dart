@@ -336,7 +336,8 @@ class _CommandPaletteDialogState extends ConsumerState<_CommandPaletteDialog> {
           icon: iconForModule(module.id),
           result: NavigateCommand(
             module.isAvailable
-                ? AppRoutes.dashboard
+                ? (AppRoutes.routeForModule(module.id) ??
+                      AppRoutes.moduleDetail(module.id))
                 : AppRoutes.moduleDetail(module.id),
           ),
         ),

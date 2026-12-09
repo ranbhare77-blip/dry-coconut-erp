@@ -1,71 +1,167 @@
 import 'package:erp_core/erp_core.dart';
 import 'package:erp_ui/erp_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/app_router.dart';
-import '../../../core/config/app_config.dart';
+import '../../../core/providers/data_providers.dart';
 import '../../../localization/app_localizations.dart';
+import '../../../localization/formatters.dart';
+import '../../../localization/labels.dart';
+import '../../../widgets/common.dart';
+import '../../auth/application/session_controller.dart';
+import '../../documents/presentation/document_editor_dialog.dart';
 
-class DashboardPage extends StatelessWidget {
+class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final financialYear = FinancialYear.forDate(DateTime.now());
+  Future<void> _createDocument(
+    BuildContext context,
+    WidgetRef ref,
+    DocumentType type,
+  ) async {
+    final saved = await showDocumentEditor(context, type: type);
+    if (saved == true) {
+      ref.invalidate(dashboardProvider);
+      ref.invalidate(pendingApprovalProvider);
+      ref.invalidate(documentsProvider);
+      ref.invalidate(stockProvider(null));
+      ref.invalidate(partyBalancesProvider(null));
+    }
+  }
 
-    return SingleChildScrollView(
-      key: const Key('dashboard-page'),
-      padding: context.pagePadding,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1440),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              PageHeader(
-                eyebrow: l10n.dashboardEyebrow,
-                title: l10n.dashboardTitle,
-                subtitle: l10n.dashboardSubtitle,
-                actions: <Widget>[
-                  OutlinedButton.icon(
-                    onPressed: () => context.go(AppRoutes.settings),
-                    icon: const Icon(Icons.tune_rounded, size: 18),
-                    label: Text(l10n.dashboardOpenSettings),
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final snapshot = ref.watch(dashboardProvider);
+    final company =
+        ref.watch(companyProvider).valueOrNull ?? CompanyProfile.empty;
+    final actor = ref.watch(sessionControllerProvider).valueOrNull?.currentUser;
+    final canSell = actor?.can(AppPermission.createSales) ?? false;
+    final canBuy = actor?.can(AppPermission.createPurchase) ?? false;
+
+    return AsyncPanel<DashboardSnapshot>(
+      value: snapshot,
+      onRetry: () => ref.invalidate(dashboardProvider),
+      builder: (data) {
+        return SingleChildScrollView(
+          key: const Key('dashboard-page'),
+          padding: context.pagePadding,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1440),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  PageHeader(
+                    eyebrow: l10n.t('Operations overview', 'कार्यांचा आढावा'),
+                    title: l10n.t('Business overview', 'व्यवसायाचा आढावा'),
+                    subtitle: l10n.t(
+                      'Live stock, sales and accounting figures from the local '
+                          'workspace. Every figure is posted double-entry.',
+                      'स्थानिक कार्यक्षेत्रातील प्रत्यक्ष साठा, विक्री आणि हिशोबाचे आकडे. '
+                          'प्रत्येक आकडा दुहेरी-नोंदीने नोंदलेला आहे.',
+                    ),
+                    actions: <Widget>[
+                      if (data.pendingApprovals > 0)
+                        OutlinedButton.icon(
+                          onPressed: () => context.go(AppRoutes.approvals),
+                          icon: const Icon(Icons.fact_check_outlined, size: 18),
+                          label: Text(
+                            l10n.t(
+                              '${data.pendingApprovals} pending',
+                              '${data.pendingApprovals} प्रलंबित',
+                            ),
+                          ),
+                        ),
+                      if (canBuy)
+                        OutlinedButton.icon(
+                          key: const Key('dashboard-new-purchase'),
+                          onPressed: () => _createDocument(
+                            context,
+                            ref,
+                            DocumentType.purchase,
+                          ),
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: Text(l10n.t('New purchase', 'नवीन खरेदी')),
+                        ),
+                      if (canSell)
+                        FilledButton.icon(
+                          key: const Key('dashboard-new-sale'),
+                          onPressed: () =>
+                              _createDocument(context, ref, DocumentType.sale),
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: Text(l10n.t('New sale', 'नवीन विक्री')),
+                        ),
+                    ],
                   ),
-                  FilledButton.icon(
-                    onPressed: () => context.go(AppRoutes.modules),
-                    icon: const Icon(Icons.grid_view_rounded, size: 18),
-                    label: Text(l10n.dashboardExploreModules),
+                  const SizedBox(height: AppSpacing.xl),
+                  _HeroPanel(snapshot: data, company: company, actor: actor),
+                  const SizedBox(height: AppSpacing.xl),
+                  _KpiGrid(snapshot: data),
+                  const SizedBox(height: AppSpacing.xl),
+                  _QuickActions(
+                    canBuy: canBuy,
+                    canSell: canSell,
+                    actor: actor,
+                    onCreate: (type) => _createDocument(context, ref, type),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final recent = _RecentDocuments(snapshot: data);
+                      final side = _SidePanels(
+                        snapshot: data,
+                        company: company,
+                      );
+                      if (constraints.maxWidth >= 1060) {
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(flex: 3, child: recent),
+                            const SizedBox(width: AppSpacing.xl),
+                            Expanded(flex: 2, child: side),
+                          ],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          recent,
+                          const SizedBox(height: AppSpacing.xl),
+                          side,
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.xl),
-              _HeroPanel(financialYear: financialYear.label),
-              const SizedBox(height: AppSpacing.xl),
-              _KpiGrid(l10n: l10n),
-              const SizedBox(height: AppSpacing.xl),
-              _FoundationRow(financialYear: financialYear.label),
-              const SizedBox(height: AppSpacing.xl),
-              _RoadmapSection(l10n: l10n),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
 class _HeroPanel extends StatelessWidget {
-  const _HeroPanel({required this.financialYear});
+  const _HeroPanel({
+    required this.snapshot,
+    required this.company,
+    required this.actor,
+  });
 
-  final String financialYear;
+  final DashboardSnapshot snapshot;
+  final CompanyProfile company;
+  final AppUser? actor;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-
+    final companyName = company.displayName.isEmpty
+        ? l10n.appName
+        : company.displayName;
     return ClipRRect(
       borderRadius: AppRadii.card,
       child: Stack(
@@ -98,24 +194,12 @@ class _HeroPanel extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
-            right: 140,
-            bottom: -150,
-            child: Container(
-              width: 300,
-              height: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.orange.withValues(alpha: 0.05),
-              ),
-            ),
-          ),
           Padding(
             padding: const EdgeInsets.all(AppSpacing.xxl),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final wide = constraints.maxWidth >= 900;
-                final copy = Column(
+                final wide = constraints.maxWidth >= 820;
+                final greeting = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Row(
@@ -123,7 +207,7 @@ class _HeroPanel extends StatelessWidget {
                         const BrandMark(size: 28),
                         const SizedBox(width: AppSpacing.sm),
                         Text(
-                          l10n.dashboardHeroEyebrow.toUpperCase(),
+                          companyName.toUpperCase(),
                           style: AppTypography.style(
                             size: 10,
                             weight: FontWeight.w800,
@@ -134,73 +218,87 @@ class _HeroPanel extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 640),
-                      child: Text(
-                        l10n.dashboardHeroTitle,
-                        style: AppTypography.style(
-                          size: wide ? 34 : 25,
-                          weight: FontWeight.w800,
-                          color: AppColors.darkInk,
-                          letterSpacing: wide ? -0.9 : -0.5,
-                          height: 1.12,
-                        ),
+                    Text(
+                      actor == null
+                          ? l10n.t(
+                              'Your trading workspace',
+                              'तुमचे व्यापारी कार्यक्षेत्र',
+                            )
+                          : l10n.t(
+                              'Welcome back, ${actor!.name.split(' ').first}.',
+                              'पुन्हा स्वागत आहे, ${actor!.name.split(' ').first}.',
+                            ),
+                      style: AppTypography.style(
+                        size: wide ? 32 : 24,
+                        weight: FontWeight.w800,
+                        color: AppColors.darkInk,
+                        letterSpacing: wide ? -0.8 : -0.4,
+                        height: 1.14,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.sm),
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 600),
+                      constraints: const BoxConstraints(maxWidth: 560),
                       child: Text(
-                        l10n.dashboardHeroBody,
+                        l10n.t(
+                          'Stock value, receivables, payables and cash reconcile '
+                              'against the same double-entry ledger.',
+                          'साठा मूल्य, येणे, देणे आणि रोख — सर्व एकाच दुहेरी-नोंद खतावणीशी जुळतात.',
+                        ),
                         style: AppTypography.style(
-                          size: 13.5,
+                          size: 13,
                           weight: FontWeight.w500,
                           color: AppColors.darkInkMuted,
                           height: 1.55,
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xl),
+                    const SizedBox(height: AppSpacing.lg),
                     Wrap(
                       spacing: AppSpacing.sm,
                       runSpacing: AppSpacing.sm,
                       children: <Widget>[
-                        _UnitChip(
+                        _HeroChip(
                           icon: Icons.scale_outlined,
-                          label: l10n.dashboardUnitKg,
+                          label: l10n.t(
+                            'KG · Pieces · Bags',
+                            'किलो · नग · गोणी',
+                          ),
                         ),
-                        _UnitChip(
-                          icon: Icons.numbers_rounded,
-                          label: l10n.dashboardUnitPieces,
+                        _HeroChip(
+                          icon: Icons.event_available_outlined,
+                          label:
+                              '${l10n.dashboardFinancialYear} ${snapshot.financialYear.label}',
                         ),
-                        _UnitChip(
-                          icon: Icons.shopping_bag_outlined,
-                          label: l10n.dashboardUnitBags,
+                        _HeroChip(
+                          icon: Icons.wifi_off_rounded,
+                          label: l10n.t(
+                            'Local & offline',
+                            'स्थानिक आणि ऑफलाइन',
+                          ),
                         ),
                       ],
                     ),
                   ],
                 );
 
-                final summary = _HeroSummary(financialYear: financialYear);
-
+                final summary = _HeroSummary(snapshot: snapshot);
                 if (!wide) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      copy,
+                      greeting,
                       const SizedBox(height: AppSpacing.xl),
                       summary,
                     ],
                   );
                 }
-
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
-                    Expanded(child: copy),
+                    Expanded(child: greeting),
                     const SizedBox(width: AppSpacing.xxl),
-                    SizedBox(width: 260, child: summary),
+                    SizedBox(width: 280, child: summary),
                   ],
                 );
               },
@@ -212,8 +310,8 @@ class _HeroPanel extends StatelessWidget {
   }
 }
 
-class _UnitChip extends StatelessWidget {
-  const _UnitChip({required this.icon, required this.label});
+class _HeroChip extends StatelessWidget {
+  const _HeroChip({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -247,13 +345,30 @@ class _UnitChip extends StatelessWidget {
 }
 
 class _HeroSummary extends StatelessWidget {
-  const _HeroSummary({required this.financialYear});
+  const _HeroSummary({required this.snapshot});
 
-  final String financialYear;
+  final DashboardSnapshot snapshot;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final items = <(String, String, IconData)>[
+      (
+        l10n.t('Today sales', 'आजची विक्री'),
+        formatMoney(snapshot.todaySalesPaise),
+        Icons.trending_up_rounded,
+      ),
+      (
+        l10n.t('Receivables', 'येणे'),
+        formatMoney(snapshot.receivablesPaise),
+        Icons.call_received_rounded,
+      ),
+      (
+        l10n.t('Cash & bank', 'रोख आणि बँक'),
+        formatMoney(snapshot.cashBankPaise),
+        Icons.account_balance_outlined,
+      ),
+    ];
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -262,10 +377,10 @@ class _HeroSummary extends StatelessWidget {
         border: Border.all(color: AppColors.darkLine),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            l10n.dashboardFinancialYear.toUpperCase(),
+            l10n.t('At a glance', 'एका दृष्टिक्षेपात').toUpperCase(),
             style: AppTypography.style(
               size: 9,
               weight: FontWeight.w800,
@@ -273,62 +388,38 @@ class _HeroSummary extends StatelessWidget {
               letterSpacing: 1.1,
             ),
           ),
-          const SizedBox(height: 6),
-          Row(
-            children: <Widget>[
-              const Icon(
-                Icons.event_available_outlined,
-                size: 17,
-                color: AppColors.orange,
-              ),
-              const SizedBox(width: 7),
-              Text(
-                financialYear,
-                style: AppTypography.style(
-                  size: 20,
-                  weight: FontWeight.w800,
-                  color: AppColors.darkInk,
-                  letterSpacing: -0.4,
+          const SizedBox(height: AppSpacing.sm),
+          for (var index = 0; index < items.length; index++) ...<Widget>[
+            Row(
+              children: <Widget>[
+                Icon(items[index].$3, size: 15, color: AppColors.orange),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    items[index].$1,
+                    style: AppTypography.style(
+                      size: 11,
+                      weight: FontWeight.w500,
+                      color: AppColors.darkInkMuted,
+                    ),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Divider(color: AppColors.darkLine, height: 1),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            l10n.dashboardDataState.toUpperCase(),
-            style: AppTypography.style(
-              size: 9,
-              weight: FontWeight.w800,
-              color: AppColors.darkInkMuted,
-              letterSpacing: 1.1,
-            ),
-          ),
-          const SizedBox(height: 7),
-          Row(
-            children: <Widget>[
-              Container(
-                width: 7,
-                height: 7,
-                decoration: const BoxDecoration(
-                  color: AppColors.orange,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  l10n.dashboardNoActivity,
+                Text(
+                  items[index].$2,
                   style: AppTypography.style(
                     size: 12,
-                    weight: FontWeight.w600,
+                    weight: FontWeight.w800,
                     color: AppColors.darkInk,
                   ),
                 ),
-              ),
+              ],
+            ),
+            if (index != items.length - 1) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              Divider(color: AppColors.darkLine, height: 1),
+              const SizedBox(height: AppSpacing.sm),
             ],
-          ),
+          ],
         ],
       ),
     );
@@ -336,19 +427,56 @@ class _HeroSummary extends StatelessWidget {
 }
 
 class _KpiGrid extends StatelessWidget {
-  const _KpiGrid({required this.l10n});
+  const _KpiGrid({required this.snapshot});
 
-  final AppLocalizations l10n;
+  final DashboardSnapshot snapshot;
 
   @override
   Widget build(BuildContext context) {
-    final items = <_KpiData>[
-      _KpiData(Icons.receipt_long_outlined, l10n.dashboardKpiTodaySales),
-      _KpiData(Icons.shopping_cart_outlined, l10n.dashboardKpiMonthPurchases),
-      _KpiData(Icons.inventory_2_outlined, l10n.dashboardKpiStockValue),
-      _KpiData(Icons.call_received_rounded, l10n.dashboardKpiReceivables),
-      _KpiData(Icons.call_made_rounded, l10n.dashboardKpiPayables),
-      _KpiData(Icons.account_balance_outlined, l10n.dashboardKpiCashBank),
+    final l10n = AppLocalizations.of(context);
+    final items = <(IconData, String, String, String, AppBadgeTone)>[
+      (
+        Icons.receipt_long_outlined,
+        l10n.dashboardKpiTodaySales,
+        formatMoney(snapshot.todaySalesPaise),
+        l10n.t('Approved sales today', 'आजची मंजूर विक्री'),
+        AppBadgeTone.success,
+      ),
+      (
+        Icons.shopping_cart_outlined,
+        l10n.dashboardKpiMonthPurchases,
+        formatMoney(snapshot.monthPurchasesPaise),
+        l10n.t('This month', 'या महिन्यात'),
+        AppBadgeTone.orange,
+      ),
+      (
+        Icons.inventory_2_outlined,
+        l10n.dashboardKpiStockValue,
+        formatMoney(snapshot.stockValuePaise),
+        l10n.t('Weighted average cost', 'भारित सरासरी किंमत'),
+        AppBadgeTone.info,
+      ),
+      (
+        Icons.call_received_rounded,
+        l10n.dashboardKpiReceivables,
+        formatMoney(snapshot.receivablesPaise),
+        l10n.t('Customer balances', 'ग्राहक शिल्लक'),
+        AppBadgeTone.success,
+      ),
+      (
+        Icons.call_made_rounded,
+        l10n.dashboardKpiPayables,
+        formatMoney(snapshot.payablesPaise),
+        l10n.t('Supplier balances', 'पुरवठादार शिल्लक'),
+        AppBadgeTone.warning,
+      ),
+      (
+        Icons.account_balance_outlined,
+        l10n.dashboardKpiCashBank,
+        formatMoney(snapshot.cashBankPaise),
+        l10n.t('Cash and bank accounts', 'रोख आणि बँक खाती'),
+        AppBadgeTone.neutral,
+      ),
     ];
 
     return ResponsiveGrid(
@@ -356,30 +484,37 @@ class _KpiGrid extends StatelessWidget {
       mediumColumns: 2,
       expandedColumns: 3,
       children: <Widget>[
-        for (final item in items) _KpiCard(icon: item.icon, label: item.label),
+        for (final item in items)
+          _KpiCard(
+            icon: item.$1,
+            label: item.$2,
+            value: item.$3,
+            caption: item.$4,
+            tone: item.$5,
+          ),
       ],
     );
   }
 }
 
-final class _KpiData {
-  const _KpiData(this.icon, this.label);
-
-  final IconData icon;
-  final String label;
-}
-
 class _KpiCard extends StatelessWidget {
-  const _KpiCard({required this.icon, required this.label});
+  const _KpiCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.caption,
+    required this.tone,
+  });
 
   final IconData icon;
   final String label;
+  final String value;
+  final String caption;
+  final AppBadgeTone tone;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,11 +531,17 @@ class _KpiCard extends StatelessWidget {
                 child: Icon(icon, size: 19, color: theme.colorScheme.primary),
               ),
               const Spacer(),
-              Icon(
-                Icons.more_horiz_rounded,
-                size: 18,
-                color: theme.colorScheme.onSurfaceVariant.withValues(
-                  alpha: 0.4,
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: switch (tone) {
+                    AppBadgeTone.success => AppColors.success,
+                    AppBadgeTone.warning => AppColors.warning,
+                    AppBadgeTone.info => AppColors.info,
+                    _ => theme.colorScheme.outline,
+                  },
+                  shape: BoxShape.circle,
                 ),
               ),
             ],
@@ -416,37 +557,22 @@ class _KpiCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            '—',
+            value,
             style: AppTypography.style(
-              size: 30,
+              size: 27,
               weight: FontWeight.w800,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+              color: theme.colorScheme.onSurface,
               height: 1.15,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: <Widget>[
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.outline,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                l10n.dashboardNoActivity,
-                style: AppTypography.style(
-                  size: 10.5,
-                  weight: FontWeight.w600,
-                  color: theme.colorScheme.onSurfaceVariant.withValues(
-                    alpha: 0.85,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            caption,
+            style: AppTypography.style(
+              size: 10.5,
+              weight: FontWeight.w600,
+              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.85),
+            ),
           ),
         ],
       ),
@@ -454,166 +580,81 @@ class _KpiCard extends StatelessWidget {
   }
 }
 
-class _FoundationRow extends StatelessWidget {
-  const _FoundationRow({required this.financialYear});
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({
+    required this.canBuy,
+    required this.canSell,
+    required this.actor,
+    required this.onCreate,
+  });
 
-  final String financialYear;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 1040;
-        final checklist = const _ChecklistCard();
-        final workspace = _WorkspaceCard(financialYear: financialYear);
-
-        if (!wide) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              checklist,
-              const SizedBox(height: AppSpacing.xl),
-              workspace,
-            ],
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(flex: 2, child: checklist),
-            const SizedBox(width: AppSpacing.xl),
-            Expanded(child: workspace),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _ChecklistCard extends StatelessWidget {
-  const _ChecklistCard();
+  final bool canBuy;
+  final bool canSell;
+  final AppUser? actor;
+  final ValueChanged<DocumentType> onCreate;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final items = <String>[
-      l10n.dashboardChecklistOne,
-      l10n.dashboardChecklistTwo,
-      l10n.dashboardChecklistThree,
-      l10n.dashboardChecklistFour,
-      l10n.dashboardChecklistFive,
+    final canManagePayments = actor?.can(AppPermission.managePayments) ?? false;
+    final canManageExpenses = actor?.can(AppPermission.manageExpenses) ?? false;
+    final canManageStock = actor?.can(AppPermission.manageStock) ?? false;
+
+    final actions = <Widget>[
+      if (canBuy)
+        _QuickAction(
+          icon: Icons.shopping_cart_outlined,
+          label: l10n.t('New purchase', 'नवीन खरेदी'),
+          onTap: () => onCreate(DocumentType.purchase),
+        ),
+      if (canSell)
+        _QuickAction(
+          icon: Icons.receipt_long_outlined,
+          label: l10n.t('New sale', 'नवीन विक्री'),
+          onTap: () => onCreate(DocumentType.sale),
+        ),
+      if (canManagePayments)
+        _QuickAction(
+          icon: Icons.call_received_rounded,
+          label: l10n.t('Receive payment', 'देयक जमा'),
+          onTap: () => context.go(AppRoutes.accounting),
+        ),
+      if (canManagePayments)
+        _QuickAction(
+          icon: Icons.call_made_rounded,
+          label: l10n.t('Pay supplier', 'पुरवठादारास देयक'),
+          onTap: () => context.go(AppRoutes.accounting),
+        ),
+      if (canManageExpenses)
+        _QuickAction(
+          icon: Icons.receipt_outlined,
+          label: l10n.t('Record expense', 'खर्च नोंदवा'),
+          onTap: () => context.go(AppRoutes.accounting),
+        ),
+      if (canManageStock)
+        _QuickAction(
+          icon: Icons.tune_rounded,
+          label: l10n.t('Adjust stock', 'साठा दुरुस्ती'),
+          onTap: () => context.go(AppRoutes.inventory),
+        ),
     ];
-
+    if (actions.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           SectionHeader(
-            title: l10n.dashboardChecklistTitle,
-            subtitle: l10n.dashboardChecklistSubtitle,
-            trailing: AppBadge(
-              label: l10n.checklistProgress(items.length, items.length),
-              tone: AppBadgeTone.success,
-              icon: Icons.check_rounded,
-            ),
+            dense: true,
+            title: l10n.t('Quick actions', 'त्वरित कृती'),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadii.pill),
-            child: LinearProgressIndicator(
-              value: 1,
-              minHeight: 4,
-              backgroundColor: theme.colorScheme.surfaceContainerHigh,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                theme.colorScheme.primary,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          for (var index = 0; index < items.length; index++) ...<Widget>[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 9),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.check_rounded,
-                      size: 14,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Text(
-                      items[index],
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (index != items.length - 1)
-              Divider(color: theme.colorScheme.outlineVariant, height: 1),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _WorkspaceCard extends StatelessWidget {
-  const _WorkspaceCard({required this.financialYear});
-
-  final String financialYear;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          SectionHeader(
-            title: l10n.dashboardWorkspaceTitle,
-            trailing: AppBadge(
-              label: l10n.shellLocalWorkspace,
-              tone: AppBadgeTone.neutral,
-              icon: Icons.wifi_off_rounded,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          _WorkspaceRow(
-            icon: Icons.event_available_outlined,
-            label: l10n.dashboardFinancialYear,
-            value: financialYear,
-          ),
-          _WorkspaceRow(
-            icon: Icons.desktop_windows_outlined,
-            label: l10n.dashboardWorkspacePlatform,
-            value: AppConfig.platformLabel,
-          ),
-          _WorkspaceRow(
-            icon: Icons.storage_rounded,
-            label: l10n.dashboardWorkspaceStorage,
-            value: l10n.dashboardWorkspaceStorageValue,
-          ),
-          _WorkspaceRow(
-            icon: Icons.inventory_2_outlined,
-            label: l10n.dashboardWorkspaceData,
-            value: l10n.dashboardWorkspaceDataValue,
-          ),
-          _WorkspaceRow(
-            icon: Icons.cloud_off_rounded,
-            label: l10n.dashboardWorkspaceSync,
-            value: l10n.dashboardWorkspaceSyncValue,
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: actions,
           ),
         ],
       ),
@@ -621,199 +662,325 @@ class _WorkspaceCard extends StatelessWidget {
   }
 }
 
-class _WorkspaceRow extends StatelessWidget {
-  const _WorkspaceRow({
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
     required this.icon,
     required this.label,
-    required this.value,
+    required this.onTap,
   });
 
   final IconData icon;
   final String label;
-  final String value;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
+    return OutlinedButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 17),
+      label: Text(label),
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        foregroundColor: theme.colorScheme.onSurface,
+      ),
+    );
+  }
+}
+
+class _RecentDocuments extends StatelessWidget {
+  const _RecentDocuments({required this.snapshot});
+
+  final DashboardSnapshot snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: SectionHeader(
+              title: l10n.t('Recent documents', 'अलीकडील कागदपत्रे'),
+              subtitle: l10n.t(
+                'Latest approved purchase, sale and return documents.',
+                'अलीकडील मंजूर खरेदी, विक्री आणि परत कागदपत्रे.',
+              ),
+              trailing: TextButton(
+                onPressed: () => context.go(AppRoutes.sales),
+                child: Text(l10n.t('View all', 'सर्व पहा')),
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w700,
+          const Divider(height: 1),
+          if (snapshot.recentDocuments.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.xxl),
+              child: EmptyState(
+                icon: Icons.receipt_long_outlined,
+                title: l10n.t(
+                  'No posted documents',
+                  'नोंदवलेली कागदपत्रे नाहीत',
+                ),
+                message: l10n.t(
+                  'Approved purchases and sales will appear here.',
+                  'मंजूर खरेदी आणि विक्री येथे दिसतील.',
+                ),
               ),
-            ),
-          ),
+            )
+          else
+            for (
+              var index = 0;
+              index < snapshot.recentDocuments.length;
+              index++
+            )
+              InkWell(
+                onTap: () => context.go(
+                  AppRoutes.documentDetail(snapshot.recentDocuments[index].id),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                    vertical: AppSpacing.md,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(AppRadii.sm),
+                          border: Border.all(
+                            color: theme.colorScheme.outlineVariant,
+                          ),
+                        ),
+                        child: Icon(
+                          documentIcon(snapshot.recentDocuments[index].type),
+                          size: 18,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              snapshot.recentDocuments[index].displayNumber,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              '${snapshot.recentDocuments[index].partyName} · '
+                              '${formatDate(snapshot.recentDocuments[index].date)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      MoneyText(
+                        snapshot.recentDocuments[index].totalPaise,
+                        size: 13.5,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
         ],
       ),
     );
   }
 }
 
-class _RoadmapSection extends StatelessWidget {
-  const _RoadmapSection({required this.l10n});
+class _SidePanels extends StatelessWidget {
+  const _SidePanels({required this.snapshot, required this.company});
 
-  final AppLocalizations l10n;
+  final DashboardSnapshot snapshot;
+  final CompanyProfile company;
 
   @override
   Widget build(BuildContext context) {
-    final phases = <_RoadmapData>[
-      _RoadmapData(
-        phase: 3,
-        title: l10n.dashboardRoadmapPhase3Title,
-        body: l10n.dashboardRoadmapPhase3Body,
-        icon: Icons.admin_panel_settings_outlined,
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final setup = <(String, bool, String)>[
+      (
+        l10n.t('Company profile', 'कंपनी प्रोफाइल'),
+        company.isConfigured,
+        AppRoutes.companySettings,
       ),
-      _RoadmapData(
-        phase: 4,
-        title: l10n.dashboardRoadmapPhase4Title,
-        body: l10n.dashboardRoadmapPhase4Body,
-        icon: Icons.business_outlined,
+      (
+        l10n.t('Products', 'उत्पादने'),
+        snapshot.stockValuePaise > 0,
+        AppRoutes.products,
       ),
-      _RoadmapData(
-        phase: 5,
-        title: l10n.dashboardRoadmapPhase5Title,
-        body: l10n.dashboardRoadmapPhase5Body,
-        icon: Icons.receipt_long_outlined,
+      (
+        l10n.t('Customers and suppliers', 'ग्राहक आणि पुरवठादार'),
+        snapshot.receivablesPaise > 0 || snapshot.payablesPaise > 0,
+        AppRoutes.customers,
       ),
-      _RoadmapData(
-        phase: 6,
-        title: l10n.dashboardRoadmapPhase6Title,
-        body: l10n.dashboardRoadmapPhase6Body,
-        icon: Icons.inventory_2_outlined,
+      (
+        l10n.t('First sale', 'पहिली विक्री'),
+        snapshot.todaySalesPaise > 0 || snapshot.recentDocuments.isNotEmpty,
+        AppRoutes.sales,
       ),
     ];
+    final completed = setup.where((item) => item.$2).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SectionHeader(
-          title: l10n.dashboardRoadmapTitle,
-          subtitle: l10n.dashboardRoadmapSubtitle,
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              SectionHeader(
+                title: l10n.t('Setup checklist', 'सेटअप यादी'),
+                subtitle: l10n.t(
+                  'Complete these once; the ledger stays consistent.',
+                  'हे एकदा पूर्ण करा; हिशोब सुसंगत राहील.',
+                ),
+                trailing: AppBadge(
+                  label: '$completed/${setup.length}',
+                  tone: completed == setup.length
+                      ? AppBadgeTone.success
+                      : AppBadgeTone.warning,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              for (var index = 0; index < setup.length; index++) ...<Widget>[
+                InkWell(
+                  onTap: () => context.go(setup[index].$3),
+                  borderRadius: BorderRadius.circular(AppRadii.sm),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          setup[index].$2
+                              ? Icons.check_circle_rounded
+                              : Icons.radio_button_unchecked_rounded,
+                          size: 18,
+                          color: setup[index].$2
+                              ? AppColors.success
+                              : theme.colorScheme.outline,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            setup[index].$1,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 16,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (index != setup.length - 1) const Divider(height: 1),
+              ],
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        ResponsiveGrid(
-          compactColumns: 1,
-          mediumColumns: 2,
-          expandedColumns: 4,
-          children: <Widget>[
-            for (final phase in phases)
-              _RoadmapCard(
-                phase: phase.phase,
-                title: phase.title,
-                body: phase.body,
-                icon: phase.icon,
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              SectionHeader(
+                title: l10n.t('Attention', 'लक्ष वेधणारे'),
+                subtitle: l10n.t(
+                  'Stock and approval items that need action.',
+                  'साठा आणि मंजुरीच्या बाबी ज्यांना कृती हवी.',
+                ),
               ),
-          ],
+              const SizedBox(height: AppSpacing.md),
+              _AttentionRow(
+                icon: Icons.fact_check_outlined,
+                label: l10n.t('Pending approvals', 'प्रलंबित मंजुरी'),
+                value: '${snapshot.pendingApprovals}',
+                tone: snapshot.pendingApprovals > 0
+                    ? AppBadgeTone.warning
+                    : AppBadgeTone.success,
+                onTap: () => context.go(AppRoutes.approvals),
+              ),
+              _AttentionRow(
+                icon: Icons.inventory_2_outlined,
+                label: l10n.t('Low-stock items', 'कमी साठा वस्तू'),
+                value: '${snapshot.lowStockCount}',
+                tone: snapshot.lowStockCount > 0
+                    ? AppBadgeTone.danger
+                    : AppBadgeTone.success,
+                onTap: () => context.go(AppRoutes.inventory),
+              ),
+              _AttentionRow(
+                icon: Icons.percent_rounded,
+                label: l10n.t('GST reports', 'जीएसटी अहवाल'),
+                value: l10n.t('Open', 'उघडा'),
+                tone: AppBadgeTone.info,
+                onTap: () => context.go(AppRoutes.gst),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 }
 
-final class _RoadmapData {
-  const _RoadmapData({
-    required this.phase,
-    required this.title,
-    required this.body,
+class _AttentionRow extends StatelessWidget {
+  const _AttentionRow({
     required this.icon,
+    required this.label,
+    required this.value,
+    required this.tone,
+    required this.onTap,
   });
 
-  final int phase;
-  final String title;
-  final String body;
   final IconData icon;
-}
-
-class _RoadmapCard extends StatelessWidget {
-  const _RoadmapCard({
-    required this.phase,
-    required this.title,
-    required this.body,
-    required this.icon,
-  });
-
-  final int phase;
-  final String title;
-  final String body;
-  final IconData icon;
+  final String label;
+  final String value;
+  final AppBadgeTone tone;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      showShadow: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(AppRadii.sm),
-                  border: Border.all(color: theme.colorScheme.outlineVariant),
-                ),
-                child: Icon(
-                  icon,
-                  size: 17,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const Spacer(),
-              AppBadge(label: l10n.phase(phase), tone: AppBadgeTone.neutral),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(title, style: theme.textTheme.titleSmall),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            body,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: <Widget>[
-              Icon(
-                Icons.lock_outline_rounded,
-                size: 13,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 5),
-              Text(
-                l10n.commonPlanned,
-                style: AppTypography.style(
-                  size: 10.5,
-                  weight: FontWeight.w700,
-                  color: theme.colorScheme.onSurfaceVariant,
-                  letterSpacing: 0.2,
-                ),
-              ),
-            ],
-          ),
-        ],
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadii.sm),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: <Widget>[
+            Icon(icon, size: 17, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Text(label, style: theme.textTheme.bodySmall)),
+            AppBadge(label: value, tone: tone),
+          ],
+        ),
       ),
     );
   }

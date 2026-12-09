@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/app/app.dart';
 import 'src/app/startup_error_app.dart';
+import 'src/core/repository/repository_provider.dart';
 import 'src/core/window/window_service.dart';
 import 'src/features/settings/application/settings_controller.dart';
 import 'src/features/settings/application/storage_controller.dart';
@@ -39,6 +40,8 @@ Future<void> bootstrap() async {
     debugPrint('Local database: $preparation');
 
     database = ErpDatabase.open(databaseFile);
+    final repository = DriftErpRepository(database, databaseFile: databaseFile);
+    await repository.initialize();
     final workspace = await DriftWorkspaceMetadataRepository(
       database,
     ).loadOrCreate();
@@ -50,6 +53,7 @@ Future<void> bootstrap() async {
     runApp(
       ProviderScope(
         overrides: <Override>[
+          erpRepositoryProvider.overrideWithValue(repository),
           sharedPreferencesProvider.overrideWithValue(preferences),
           workspaceMetadataProvider.overrideWithValue(workspace),
           storageDiagnosticsRepositoryProvider.overrideWithValue(diagnostics),

@@ -1,5 +1,6 @@
 import 'package:dry_coconut_erp/src/app/app_router.dart';
 import 'package:dry_coconut_erp/src/features/settings/application/settings_controller.dart';
+import 'package:dry_coconut_erp/src/features/settings/application/storage_controller.dart';
 import 'package:dry_coconut_erp/src/localization/app_localizations.dart';
 import 'package:erp_core/erp_core.dart';
 import 'package:flutter/material.dart';
@@ -12,10 +13,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadAppFonts);
 
-  testWidgets('dashboard renders an honest zero-activity workspace', (
+  testWidgets('signed-in owner opens the dashboard of a fresh workspace', (
     tester,
   ) async {
     await pumpErpApp(tester);
+    await signInTestOwner(tester);
+    await tester.pumpAndSettle();
 
     final l10n = AppLocalizations.of(
       tester.element(find.byKey(const Key('dashboard-page'))),
@@ -25,16 +28,16 @@ void main() {
     expect(find.byKey(const Key('dashboard-page')), findsOneWidget);
     expect(find.text(l10n.dashboardTitle), findsOneWidget);
     expect(find.text(financialYear), findsWidgets);
-    expect(find.text('—'), findsNWidgets(6));
-    expect(find.text(l10n.dashboardNoActivity), findsWidgets);
     expect(find.text(l10n.dashboardChecklistTitle), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('module catalogue filters, searches and opens a plan', (
+  testWidgets('module catalogue opens a shipped module workspace', (
     tester,
   ) async {
     await pumpErpApp(tester);
+    await signInTestOwner(tester);
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey<String>('nav-modules')));
     await tester.pumpAndSettle();
@@ -61,17 +64,13 @@ void main() {
       findsNothing,
     );
 
-    await tester.tap(
-      find.byKey(const ValueKey<String>('module-card-purchases')),
-    );
+    await tester.tap(find.byKey(const Key('module-card-purchases')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('module-detail-page')), findsOneWidget);
-    expect(find.text('Phase 5'), findsWidgets);
-    expect(find.text('Purchases'), findsWidgets);
+    expect(find.byKey(const Key('purchase-page')), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Back to catalogue').first);
+    await tester.tap(find.byKey(const ValueKey<String>('nav-modules')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('modules-page')), findsOneWidget);
   });
@@ -140,7 +139,7 @@ void main() {
 
     expect(find.byKey(const Key('storage-card')), findsOneWidget);
     expect(find.byKey(const Key('storage-schema')), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('${ErpDatabaseSchema.currentVersion}'), findsOneWidget);
     expect(find.text(testWorkspaceMetadata.installationId), findsOneWidget);
     expect(storage.inspectCalls, 1);
 
@@ -187,8 +186,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('module-detail-page')), findsOneWidget);
-    expect(find.text('Phase 7'), findsWidgets);
+    expect(find.byKey(const Key('gst-page')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -203,8 +201,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('nav-sales')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('module-detail-page')), findsOneWidget);
-    expect(find.text('Phase 5'), findsWidgets);
+    expect(find.byKey(const Key('sale-page')), findsOneWidget);
+    expect(tester.takeException(), isNull);
 
     await tester.tap(find.byKey(const ValueKey<String>('nav-dashboard')));
     await tester.pumpAndSettle();

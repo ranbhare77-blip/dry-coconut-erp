@@ -15,81 +15,90 @@ void main() {
     addTearDown(harness.close);
   });
 
-  test('upgrades schema 1 to 2 without losing metadata', () async {
-    await writeVersionOneDatabase(
-      harness.databaseFile,
-      metadata: <String, String>{
-        'workspace.installation_id': 'legacy-installation',
-        'custom.retained': 'keep-me',
-      },
-    );
-
-    final preparation = await DatabaseFileGuard(
-      clock: () => DateTime.utc(2026, 6, 1, 12),
-    ).prepare(harness.databaseFile);
-    expect(preparation.action, DatabaseFileAction.upgrade);
-    expect(preparation.backupPath, isNotNull);
-
-    final database = ErpDatabase.open(harness.databaseFile);
-    addTearDown(database.close);
-    await database.customSelect('PRAGMA user_version').getSingle();
-
-    final metadata =
-        await (database.select(database.appMetadata)..where(
-              (table) => table.key.isIn(<String>[
-                'workspace.installation_id',
-                'custom.retained',
-                'database.last_migration_from',
-                'database.last_migration_to',
-              ]),
-            ))
-            .get();
-    final values = <String, String>{
-      for (final row in metadata) row.key: row.value,
-    };
-
-    expect(values['workspace.installation_id'], 'legacy-installation');
-    expect(values['custom.retained'], 'keep-me');
-    expect(values['database.last_migration_from'], '1');
-    expect(values['database.last_migration_to'], '2');
-
-    final tables = await database
-        .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
-        .get();
-    expect(
-      tables.map((row) => row.read<String>('name')),
-      containsAll(<String>['app_metadata', 'document_sequences']),
-    );
-
-    final userVersion = await database
-        .customSelect('PRAGMA user_version')
-        .getSingle();
-    expect(userVersion.read<int>('user_version'), 2);
-    final applicationId = await database
-        .customSelect('PRAGMA application_id')
-        .getSingle();
-    expect(
-      applicationId.read<int>('application_id'),
-      ErpDatabaseSchema.applicationId,
-    );
-
-    final backup = File(preparation.backupPath!);
-    final raw = sqlite.sqlite3.open(
-      backup.path,
-      mode: sqlite.OpenMode.readOnly,
-    );
-    try {
-      expect(raw.select('PRAGMA user_version').first['user_version'], 1);
-      expect(
-        raw.select('SELECT value FROM app_metadata WHERE key = ?', <Object?>[
-          'custom.retained',
-        ]).first['value'],
-        'keep-me',
+  test(
+    'upgrades schema 1 to the current schema without losing metadata',
+    () async {
+      await writeVersionOneDatabase(
+        harness.databaseFile,
+        metadata: <String, String>{
+          'workspace.installation_id': 'legacy-installation',
+          'custom.retained': 'keep-me',
+        },
       );
-    } finally {
-      raw.dispose();
-    }
-  });
+
+      final preparation = await DatabaseFileGuard(
+        clock: () => DateTime.utc(2026, 6, 1, 12),
+      ).prepare(harness.databaseFile);
+      expect(preparation.action, DatabaseFileAction.upgrade);
+      expect(preparation.backupPath, isNotNull);
+
+      final database = ErpDatabase.open(harness.databaseFile);
+      addTearDown(database.close);
+      await database.customSelect('PRAGMA user_version').getSingle();
+
+      final metadata =
+          await (database.select(database.appMetadata)..where(
+                (table) => table.key.isIn(<String>[
+                  'workspace.installation_id',
+                  'custom.retained',
+                  'database.last_migration_from',
+                  'database.last_migration_to',
+                ]),
+              ))
+              .get();
+      final values = <String, String>{
+        for (final row in metadata) row.key: row.value,
+      };
+
+      expect(values['workspace.installation_id'], 'legacy-installation');
+      expect(values['custom.retained'], 'keep-me');
+      expect(values['database.last_migration_from'], '1');
+      expect(
+        values['database.last_migration_to'],
+        '${ErpDatabaseSchema.currentVersion}',
+      );
+
+      final tables = await database
+          .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
+          .get();
+      expect(
+        tables.map((row) => row.read<String>('name')),
+        containsAll(<String>['app_metadata', 'document_sequences']),
+      );
+
+      final userVersion = await database
+          .customSelect('PRAGMA user_version')
+          .getSingle();
+      expect(
+        userVersion.read<int>('user_version'),
+        ErpDatabaseSchema.currentVersion,
+      );
+      final applicationId = await database
+          .customSelect('PRAGMA application_id')
+          .getSingle();
+      expect(
+        applicationId.read<int>('application_id'),
+        ErpDatabaseSchema.applicationId,
+      );
+
+      final backup = File(preparation.backupPath!);
+      final raw = sqlite.sqlite3.open(
+        backup.path,
+        mode: sqlite.OpenMode.readOnly,
+      );
+      try {
+        expect(raw.select('PRAGMA user_version').first['user_version'], 1);
+        expect(
+          raw.select('SELECT value FROM app_metadata WHERE key = ?', <Object?>[
+            'custom.retained',
+          ]).first['value'],
+          'keep-me',
+        );
+      } finally {
+        raw.dispose();
+      }
+    },
+  );
 
   test('reopening preserves workspace identity and sequences', () async {
     final first = await harness.open();

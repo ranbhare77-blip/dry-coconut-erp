@@ -32,6 +32,12 @@ final class AppLocalizations {
 
   String _pick(String english, String marathi) => isMarathi ? marathi : english;
 
+  /// Bilingual helper for page-specific copy.
+  ///
+  /// Typed getters remain the default for shared shell strings; this keeps
+  /// long module forms readable without duplicating hundreds of one-off keys.
+  String t(String english, String marathi) => _pick(english, marathi);
+
   String get appName => _pick('Dry Coconut ERP', 'ड्राय कॉकणट ईआरपी');
 
   String get appTagline =>
@@ -80,7 +86,7 @@ final class AppLocalizations {
   String get shellSearchTooltip =>
       _pick('Open command palette', 'कमांड पॅलेट उघडा');
   String get shellPhaseBadge =>
-      _pick('Phase 2 · Data foundation', 'टप्पा 2 · डेटा पाया');
+      _pick('Complete ERP · v1.0', 'संपूर्ण ईआरपी · v1.0');
   String get shellLocalWorkspace =>
       _pick('Local workspace', 'स्थानिक कार्यक्षेत्र');
   String get shellLanguage => _pick('Language', 'भाषा');
@@ -422,6 +428,14 @@ final class AppLocalizations {
   );
   String get settingsResetConfirm =>
       _pick('Reset preferences', 'प्राधान्ये रीसेट करा');
+  String get settingsAccountTitle => _pick('Signed-in account', 'साइन-इन खाते');
+  String get settingsAccountBody => _pick(
+    'Your role controls which modules and financial actions are available. '
+        'Sign out from this device to end the session.',
+    'तुमची भूमिका कोणते मॉड्यूल आणि आर्थिक कृती उपलब्ध आहेत हे नियंत्रित करते. '
+        'सेशन संपवण्यासाठी या उपकरणावरून साइन आउट करा.',
+  );
+  String get settingsSignOut => _pick('Sign out', 'साइन आउट');
 
   // Errors ------------------------------------------------------------------
 

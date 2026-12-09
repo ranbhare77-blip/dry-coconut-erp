@@ -1,7 +1,10 @@
 import 'package:dry_coconut_erp/src/app/app.dart';
+import 'package:dry_coconut_erp/src/core/repository/repository_provider.dart';
+import 'package:dry_coconut_erp/src/features/auth/application/session_controller.dart';
 import 'package:dry_coconut_erp/src/features/settings/application/settings_controller.dart';
 import 'package:dry_coconut_erp/src/features/settings/application/storage_controller.dart';
 import 'package:erp_core/erp_core.dart';
+import 'package:erp_data/erp_data.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +38,7 @@ StorageDiagnostics testStorageDiagnostics({
   List<String> integrityErrors = const <String>[],
 }) {
   return StorageDiagnostics(
-    schemaVersion: 2,
+    schemaVersion: ErpDatabaseSchema.currentVersion,
     sqliteVersion: '3.50.0',
     journalMode: 'wal',
     pageSize: 4096,
@@ -104,6 +107,9 @@ Future<SharedPreferences> pumpErpApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: <Override>[
+        erpRepositoryProvider.overrideWithValue(
+          DriftErpRepository(ErpDatabase.memory()),
+        ),
         sharedPreferencesProvider.overrideWithValue(preferences),
         workspaceMetadataProvider.overrideWithValue(
           workspace ?? testWorkspaceMetadata,
@@ -124,4 +130,15 @@ ProviderContainer containerOf(WidgetTester tester) {
     tester.element(find.byType(ErpApp)),
     listen: false,
   );
+}
+
+/// Creates an owner against the in-memory repository and signs the session in.
+Future<AppUser> signInTestOwner(WidgetTester tester) async {
+  final container = containerOf(tester);
+  final controller = container.read(sessionControllerProvider.notifier);
+  return controller.createOwner(name: 'Test Owner', pin: '1234');
+}
+
+Future<void> pumpAndSettleErp(WidgetTester tester) async {
+  await tester.pumpAndSettle(const Duration(milliseconds: 100));
 }

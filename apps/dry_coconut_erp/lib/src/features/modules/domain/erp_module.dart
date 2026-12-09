@@ -8,8 +8,8 @@ final class ErpModule {
   final String id;
   final int phase;
 
-  /// Only the dashboard is delivered in Phase 1.
-  bool get isAvailable => phase == 1;
+  /// Every catalogue module is delivered in the complete ERP release.
+  bool get isAvailable => true;
 
   @override
   bool operator ==(Object other) => other is ErpModule && other.id == id;

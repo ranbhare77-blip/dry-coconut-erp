@@ -257,7 +257,10 @@ class _ModuleCard extends StatelessWidget {
     return SizedBox(
       height: 232,
       child: AppCard(
-        onTap: () => context.go(AppRoutes.moduleDetail(module.id)),
+        onTap: () => context.go(
+          AppRoutes.routeForModule(module.id) ??
+              AppRoutes.moduleDetail(module.id),
+        ),
         borderColor: available
             ? theme.colorScheme.primary.withValues(alpha: 0.5)
             : null,

@@ -33,6 +33,7 @@ class _ModuleDetail extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final available = module.isAvailable;
+    final moduleRoute = AppRoutes.routeForModule(module.id);
 
     return SingleChildScrollView(
       key: const Key('module-detail-page'),
@@ -53,14 +54,12 @@ class _ModuleDetail extends StatelessWidget {
                     icon: const Icon(Icons.arrow_back_rounded, size: 18),
                     label: Text(l10n.moduleDetailBackToCatalogue),
                   ),
-                  if (available)
+                  if (available && moduleRoute != null)
                     FilledButton.icon(
-                      onPressed: () => context.go(AppRoutes.dashboard),
-                      icon: const Icon(
-                        Icons.space_dashboard_outlined,
-                        size: 18,
-                      ),
-                      label: Text(l10n.moduleDetailOpenDashboard),
+                      key: const Key('module-open'),
+                      onPressed: () => context.go(moduleRoute),
+                      icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                      label: Text(l10n.t('Open module', 'मॉड्यूल उघडा')),
                     ),
                 ],
               ),

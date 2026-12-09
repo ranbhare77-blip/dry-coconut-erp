@@ -11,9 +11,9 @@ void main() {
     expect(findModuleById('not_a_module'), isNull);
   });
 
-  test('only the dashboard is available in Phase 1', () {
+  test('every catalogue module is delivered in the complete release', () {
     final available = moduleCatalogue.where((module) => module.isAvailable);
-    expect(available.map((module) => module.id), <String>['dashboard']);
+    expect(available, hasLength(moduleCatalogue.length));
     expect(
       moduleCatalogue.every(
         (module) => module.phase >= 1 && module.phase <= 10,

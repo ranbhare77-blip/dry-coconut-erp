@@ -1,9 +1,13 @@
+import 'package:erp_core/erp_core.dart';
 import 'package:erp_ui/erp_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/app_router.dart';
 import '../../../core/config/app_config.dart';
 import '../../../localization/app_localizations.dart';
+import '../../auth/application/session_controller.dart';
 import '../application/settings_actions.dart';
 import '../application/settings_controller.dart';
 import '../application/storage_controller.dart';
@@ -48,6 +52,8 @@ class SettingsPage extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.xl),
                         language,
                         const SizedBox(height: AppSpacing.xl),
+                        const _AccountCard(),
+                        const SizedBox(height: AppSpacing.xl),
                         workspace,
                         const SizedBox(height: AppSpacing.xl),
                         storage,
@@ -67,6 +73,8 @@ class SettingsPage extends ConsumerWidget {
                             appearance,
                             const SizedBox(height: AppSpacing.xl),
                             language,
+                            const SizedBox(height: AppSpacing.xl),
+                            const _AccountCard(),
                           ],
                         ),
                       ),
@@ -90,6 +98,79 @@ class SettingsPage extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _AccountCard extends ConsumerWidget {
+  const _AccountCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final user = ref.watch(sessionControllerProvider).valueOrNull?.currentUser;
+
+    return AppCard(
+      key: const Key('account-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SectionHeader(
+            title: l10n.settingsAccountTitle,
+            subtitle: l10n.settingsAccountBody,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          if (user == null)
+            Text(
+              l10n.t('You are not signed in.', 'तुम्ही साइन इन केलेस नाही.'),
+              style: theme.textTheme.bodyMedium,
+            )
+          else
+            Row(
+              children: <Widget>[
+                CircleAvatar(
+                  radius: 30,
+                  backgroundColor: theme.colorScheme.primaryContainer,
+                  child: Text(
+                    user.initials,
+                    style: AppTypography.style(
+                      size: 15,
+                      weight: FontWeight.w800,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(user.name, style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.roleLabel(user.role),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            key: const Key('sign-out'),
+            onPressed: () async {
+              await ref.read(sessionControllerProvider.notifier).signOut();
+              context.go(AppRoutes.splash);
+            },
+            icon: const Icon(Icons.logout_rounded, size: 18),
+            label: Text(l10n.t('Sign out', 'साइन आउट')),
+          ),
+        ],
       ),
     );
   }

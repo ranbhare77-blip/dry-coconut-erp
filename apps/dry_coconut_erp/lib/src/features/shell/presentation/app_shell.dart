@@ -1,12 +1,15 @@
+import 'package:erp_core/erp_core.dart';
 import 'package:erp_ui/erp_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/app_router.dart';
 import '../../../core/config/app_config.dart';
 import '../../../localization/app_localizations.dart';
-import '../../modules/data/module_catalogue.dart';
+import '../../../localization/labels.dart';
+import '../../auth/application/session_controller.dart';
 import '../../settings/application/settings_actions.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/app_settings.dart';
@@ -319,6 +322,8 @@ class _TopBar extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.lg),
               ],
+              const _UserMenu(),
+              const SizedBox(width: AppSpacing.xs),
               _LanguageButton(
                 currentLanguage: currentLanguage,
                 onSelected: onLanguageSelected,
@@ -541,6 +546,169 @@ class _LanguageButton extends StatelessWidget {
   }
 }
 
+class _UserMenu extends ConsumerWidget {
+  const _UserMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final user = ref.watch(sessionControllerProvider).valueOrNull?.currentUser;
+    if (user == null) {
+      return const SizedBox.shrink();
+    }
+    return PopupMenuButton<String>(
+      key: const Key('user-menu'),
+      tooltip: user.name,
+      offset: const Offset(0, 42),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+      ),
+      onSelected: (value) async {
+        switch (value) {
+          case 'settings':
+            context.go(AppRoutes.settings);
+          case 'users':
+            context.go(AppRoutes.users);
+          case 'audit':
+            context.go(AppRoutes.audit);
+          case 'backup':
+            context.go(AppRoutes.backup);
+          case 'sign-out':
+            await ref.read(sessionControllerProvider.notifier).signOut();
+        }
+      },
+      itemBuilder: (context) => <PopupMenuEntry<String>>[
+        PopupMenuItem<String>(
+          enabled: false,
+          child: Row(
+            children: <Widget>[
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: theme.colorScheme.primaryContainer,
+                child: Text(
+                  user.initials,
+                  style: AppTypography.style(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      user.name,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    Text(
+                      l10n.roleLabel(user.role),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
+        if (user.can(AppPermission.manageUsers))
+          PopupMenuItem<String>(
+            value: 'users',
+            child: _menuRow(
+              context,
+              Icons.people_alt_outlined,
+              l10n.t('Users & roles', 'वापरकर्ते आणि भूमिका'),
+            ),
+          ),
+        if (user.can(AppPermission.viewAuditLogs))
+          PopupMenuItem<String>(
+            value: 'audit',
+            child: _menuRow(
+              context,
+              Icons.verified_outlined,
+              l10n.t('Audit trail', 'ऑडिट नोंद'),
+            ),
+          ),
+        if (user.can(AppPermission.manageBackups))
+          PopupMenuItem<String>(
+            value: 'backup',
+            child: _menuRow(
+              context,
+              Icons.backup_outlined,
+              l10n.t('Backup & restore', 'बॅकअप आणि पुनर्संचयित'),
+            ),
+          ),
+        PopupMenuItem<String>(
+          value: 'settings',
+          child: _menuRow(context, Icons.tune_rounded, l10n.navSettings),
+        ),
+        const PopupMenuDivider(),
+        PopupMenuItem<String>(
+          value: 'sign-out',
+          child: _menuRow(
+            context,
+            Icons.logout_rounded,
+            l10n.t('Sign out', 'साइन आउट'),
+          ),
+        ),
+      ],
+      child: Container(
+        height: 38,
+        padding: const EdgeInsets.only(left: 4, right: 8),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerLow,
+          borderRadius: AppRadii.control,
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            CircleAvatar(
+              radius: 14,
+              backgroundColor: theme.colorScheme.primaryContainer,
+              child: Text(
+                user.initials,
+                style: AppTypography.style(
+                  size: 10.5,
+                  weight: FontWeight.w800,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 5),
+            Icon(
+              Icons.expand_more_rounded,
+              size: 16,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _menuRow(BuildContext context, IconData icon, String label) {
+    final theme = Theme.of(context);
+    return Row(
+      children: <Widget>[
+        Icon(icon, size: 17, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: AppSpacing.sm),
+        Text(label),
+      ],
+    );
+  }
+}
+
 class _SideNavigation extends StatelessWidget {
   const _SideNavigation({
     required this.location,
@@ -712,9 +880,6 @@ class _SideNavTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final label = destination.label(l10n);
-    final module = destination.plannedModuleId == null
-        ? null
-        : findModuleById(destination.plannedModuleId!);
 
     final content = Padding(
       padding: EdgeInsets.symmetric(
@@ -775,15 +940,6 @@ class _SideNavTile extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (module != null && !module.isAvailable)
-                      Tooltip(
-                        message: l10n.plannedForPhase(module.phase),
-                        child: Icon(
-                          Icons.lock_outline_rounded,
-                          size: 13,
-                          color: AppColors.darkInkMuted.withValues(alpha: 0.65),
-                        ),
-                      ),
                   ],
                 ],
               ),
@@ -793,14 +949,10 @@ class _SideNavTile extends StatelessWidget {
       ),
     );
 
-    final tooltip = module == null || module.isAvailable
-        ? label
-        : '$label · ${l10n.plannedForPhase(module.phase)}';
-
     return Padding(
       key: ValueKey<String>('nav-${destination.name}'),
       padding: const EdgeInsets.symmetric(vertical: 1.5),
-      child: expanded ? content : Tooltip(message: tooltip, child: content),
+      child: expanded ? content : Tooltip(message: label, child: content),
     );
   }
 }
