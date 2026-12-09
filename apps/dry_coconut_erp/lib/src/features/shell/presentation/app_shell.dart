@@ -8,6 +8,7 @@ import '../../../core/config/app_config.dart';
 import '../../../localization/app_localizations.dart';
 import '../../modules/data/module_catalogue.dart';
 import '../../settings/application/settings_actions.dart';
+import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/app_settings.dart';
 import 'command_palette.dart';
 import 'navigation.dart';
