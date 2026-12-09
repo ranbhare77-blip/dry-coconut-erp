@@ -90,20 +90,60 @@ Repeat the checks that apply to a phone/tablet:
    prompt appears in Phase 1.
 6. Confirm the launcher icon, app label and splash screen show the brand mark.
 
-## Acceptance checklist
+## Verification status
 
-- [ ] `scripts/verify.sh` exits 0.
-- [ ] Android debug APK builds and installs.
-- [ ] Windows release build launches.
-- [ ] Dashboard shows no fabricated figures.
-- [ ] All 30 modules open an honest plan.
-- [ ] English and Marathi both render with bundled fonts.
-- [ ] Theme and language survive restart; reset clears them.
-- [ ] Desktop, rail and bottom navigation all work.
-- [ ] Command palette opens, filters and navigates by keyboard.
-- [ ] Unknown routes show the not-found page inside the shell.
-- [ ] Startup preference failure shows the retry screen with details.
-- [ ] No secret, keystore or `.env` file is tracked by Git.
+Automated verification runs on Flutter 3.35.1 in GitHub Actions
+(`.github/workflows/phase1-verification.yml`). The latest run on `main` passed
+every gate:
+
+| Gate | Result |
+| --- | --- |
+| Dart 3.9 formatting (`--set-exit-if-changed`) | Passed |
+| `dart analyze` — `erp_core` | Passed |
+| `flutter analyze` — `erp_ui` | Passed |
+| `flutter analyze` — `dry_coconut_erp` | Passed |
+| `dart test` — `erp_core` (24 tests) | Passed |
+| `flutter test` — `erp_ui` | Passed |
+| `flutter test` — `dry_coconut_erp` | Passed |
+| `flutter build apk --debug` | Passed |
+| `flutter build windows --release` | Passed |
+
+CI uploads `dry-coconut-erp-android-debug` and
+`dry-coconut-erp-windows-release` as downloadable artifacts. The Windows job is
+pinned to `windows-2022` so Flutter 3.35.1 selects the Visual Studio 2022 CMake
+generator; the Android job uses JDK 17.
+
+The pure domain package is also re-verified locally with Dart (`dart analyze`
+clean, `dart test` 24/24). A Flutter host is required for the app and design
+suites, so those are verified in CI rather than on this machine.
+
+## Automated acceptance
+
+These behaviours are covered by the unit and widget suites and the CI builds:
+
+- [x] Formatting, analysis and every test suite pass on Flutter 3.35.1.
+- [x] Android debug APK builds.
+- [x] Windows release bundle builds.
+- [x] Dashboard shows no fabricated figures.
+- [x] All 30 modules open an honest plan.
+- [x] English and Marathi both render with bundled fonts.
+- [x] Theme and language survive restart; reset clears them.
+- [x] Desktop, rail and compact navigation layouts render without exceptions.
+- [x] Command palette opens, filters and navigates by keyboard.
+- [x] Unknown routes show the not-found page inside the shell.
+- [x] Startup preference failure shows the retry screen with details.
+- [x] No secret, keystore or `.env` file is tracked by Git.
+
+## Manual checks on target hardware
+
+The automated gates cannot prove native launch behaviour on real hardware.
+Before starting Phase 2, complete the smoke tests above and confirm:
+
+- [ ] `./scripts/verify.sh` exits 0 on a machine with Flutter 3.35.1.
+- [ ] The Android debug APK installs and launches on a phone/tablet.
+- [ ] The Windows release folder launches on Windows 10/11.
+- [ ] Language and theme survive a real process restart on both platforms.
+- [ ] Launcher icon, splash screen and label look correct on both platforms.
 
 ## Recovery notes
 
