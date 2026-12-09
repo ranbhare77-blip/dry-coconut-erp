@@ -98,10 +98,12 @@ running invoice series.
    `user_version`.
 4. Refuse files owned by another application, files from a newer schema, and
    unversioned SQLite files that contain user tables.
-5. Before any upgrade, copy the file to `backups/` with a versioned name and
+5. Checkpoint and truncate the WAL so the copied file is a complete snapshot
+   even after an unclean shutdown.
+6. Before any upgrade, copy the file to `backups/` with a versioned name and
    verify the copy length. The rename is atomic because the copy is written as
    `.tmp` first.
-6. Only then does Drift open the file and run migrations.
+7. Only then does Drift open the file and run migrations.
 
 Durability settings on file databases:
 
@@ -150,7 +152,7 @@ red with a retry action. Nothing on the card edits or deletes business data.
 
 ## Test coverage
 
-`packages/erp_core` adds 10 storage-domain tests. `packages/erp_data` adds 25
+`packages/erp_core` adds 10 storage-domain tests. `packages/erp_data` adds 26
 tests across five suites:
 
 | Suite | Proves |

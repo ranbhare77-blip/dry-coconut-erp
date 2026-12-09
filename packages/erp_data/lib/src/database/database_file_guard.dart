@@ -74,6 +74,13 @@ class DatabaseFileGuard {
         );
       }
 
+      if (version >= 1 && applicationId != ErpDatabaseSchema.applicationId) {
+        throw const StorageFailure(
+          'This SQLite file was not created by Dry Coconut ERP.',
+          code: 'storage_not_erp_database',
+        );
+      }
+
       if (version > ErpDatabaseSchema.currentVersion) {
         throw StorageFailure(
           'This workspace uses database schema $version, but this build '
@@ -109,6 +116,15 @@ class DatabaseFileGuard {
           targetVersion: ErpDatabaseSchema.currentVersion,
         );
       }
+
+      // Close the read-only connection before checkpointing and copying so no
+      // other handle can keep WAL state alive during the backup.
+      database.dispose();
+      database = null;
+
+      // A previous run may have crashed with committed pages still in the WAL.
+      // Checkpointing first makes the copied file a complete snapshot.
+      await _checkpoint(file);
 
       final backupPath = await _backup(
         file,
@@ -150,6 +166,23 @@ class DatabaseFileGuard {
     }
     final value = rows.first['value'];
     return value is int ? value : 0;
+  }
+
+  Future<void> _checkpoint(File file) async {
+    sqlite.Database? connection;
+    try {
+      connection = sqlite.sqlite3.open(file.path);
+      connection.execute('PRAGMA busy_timeout = 5000');
+      connection.execute('PRAGMA wal_checkpoint(TRUNCATE)');
+    } on Object catch (error) {
+      throw StorageFailure(
+        'The local database could not be prepared for a safe backup.',
+        code: 'storage_backup_failed',
+        cause: error,
+      );
+    } finally {
+      connection?.dispose();
+    }
   }
 
   Future<String> _backup(

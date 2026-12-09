@@ -117,6 +117,7 @@ void main() {
     expect(find.text('सेटिंग्ज'), findsWidgets);
     expect(preferences.getString(SettingsController.languageKey), 'mr');
 
+    await tester.ensureVisible(find.byKey(const Key('reset-preferences')));
     await tester.tap(find.byKey(const Key('reset-preferences')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('reset-confirm')), findsOneWidget);

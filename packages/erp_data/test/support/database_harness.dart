@@ -51,6 +51,9 @@ Future<void> writeVersionOneDatabase(
       );
     }
     database.execute('PRAGMA user_version = 1');
+    database.execute(
+      'PRAGMA application_id = ${ErpDatabaseSchema.applicationId}',
+    );
   } finally {
     database.dispose();
   }

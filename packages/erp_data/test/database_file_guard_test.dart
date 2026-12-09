@@ -98,6 +98,29 @@ void main() {
     );
   });
 
+  test(
+    'refuses a versioned SQLite file without the ERP application id',
+    () async {
+      await writeRawDatabase(
+        harness.databaseFile,
+        schemaVersion: 1,
+        applicationId: 0,
+        createTable: true,
+      );
+
+      await expectLater(
+        DatabaseFileGuard().prepare(harness.databaseFile),
+        throwsA(
+          isA<StorageFailure>().having(
+            (failure) => failure.code,
+            'code',
+            'storage_not_erp_database',
+          ),
+        ),
+      );
+    },
+  );
+
   test('refuses a SQLite file owned by another application', () async {
     await writeRawDatabase(
       harness.databaseFile,
