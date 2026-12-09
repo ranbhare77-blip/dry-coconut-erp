@@ -79,6 +79,52 @@ void main() {
     }
   });
 
+  test('includes committed WAL pages in the upgrade backup', () async {
+    final writer = sqlite.sqlite3.open(harness.databaseFile.path);
+    try {
+      writer.execute('PRAGMA journal_mode = WAL');
+      writer.execute(
+        'CREATE TABLE app_metadata ('
+        'key TEXT NOT NULL, '
+        'value TEXT NOT NULL, '
+        'updated_at INTEGER NOT NULL, '
+        'PRIMARY KEY (key)'
+        ')',
+      );
+      writer.execute(
+        'INSERT INTO app_metadata (key, value, updated_at) VALUES (?, ?, ?)',
+        <Object?>['wal.row', 'committed-in-wal', 1],
+      );
+      writer.execute('PRAGMA user_version = 1');
+      writer.execute(
+        'PRAGMA application_id = ${ErpDatabaseSchema.applicationId}',
+      );
+
+      // The writer stays open, so committed pages are still in the WAL when
+      // the guard prepares the upgrade.
+      final preparation = await DatabaseFileGuard().prepare(
+        harness.databaseFile,
+      );
+      expect(preparation.action, DatabaseFileAction.upgrade);
+
+      final backup = sqlite.sqlite3.open(
+        preparation.backupPath!,
+        mode: sqlite.OpenMode.readOnly,
+      );
+      try {
+        final row = backup.select(
+          'SELECT value FROM app_metadata WHERE key = ?',
+          <Object?>['wal.row'],
+        ).first;
+        expect(row['value'], 'committed-in-wal');
+      } finally {
+        backup.dispose();
+      }
+    } finally {
+      writer.dispose();
+    }
+  });
+
   test('refuses a database written by a newer app version', () async {
     await writeRawDatabase(
       harness.databaseFile,

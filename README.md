@@ -52,7 +52,7 @@ Three other rules are fixed from the start:
 - A read-only **Local database** card in Settings with schema version, SQLite
   version, journal mode, file size, installation ID and a full integrity check
   in English and Marathi.
-- 36 new persistence and domain tests, plus a widget test for the storage card.
+- 37 new persistence and domain tests, plus a widget test for the storage card.
 
 Phase 2 deliberately has **no customer, product, purchase or sales screens**.
 Those are Phase 4 and Phase 5. The database currently stores only the

@@ -152,12 +152,12 @@ red with a retry action. Nothing on the card edits or deletes business data.
 
 ## Test coverage
 
-`packages/erp_core` adds 10 storage-domain tests. `packages/erp_data` adds 26
+`packages/erp_core` adds 10 storage-domain tests. `packages/erp_data` adds 27
 tests across five suites:
 
 | Suite | Proves |
 | --- | --- |
-| `database_file_guard_test.dart` | New file, empty file, current file, v1 upgrade backup, newer-schema refusal, foreign application ID, unrelated SQLite file, non-SQLite bytes. |
+| `database_file_guard_test.dart` | New file, empty file, current file, v1 upgrade backup, committed-WAL backup, newer-schema refusal, missing/foreign application IDs, unrelated SQLite file, non-SQLite bytes. |
 | `migration_test.dart` | v1 → v2 keeps metadata rows and writes migration markers; real file reopen keeps installation identity and sequence state. |
 | `workspace_metadata_repository_test.dart` | Stable UUID creation, timestamps preserved across opens, corrupt timestamp refused. |
 | `document_sequence_repository_test.dart` | Formatting, isolation by type/year, no reset, concurrent uniqueness, prefix/width validation. |
