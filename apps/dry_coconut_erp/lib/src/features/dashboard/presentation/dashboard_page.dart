@@ -107,6 +107,8 @@ class DashboardPage extends ConsumerWidget {
                     onCreate: (type) => _createDocument(context, ref, type),
                   ),
                   const SizedBox(height: AppSpacing.xl),
+                  const _StockTipBanner(),
+                  const SizedBox(height: AppSpacing.xl),
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final recent = _RecentDocuments(snapshot: data);
@@ -157,153 +159,173 @@ class _HeroPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
     final companyName = company.displayName.isEmpty
         ? l10n.appName
         : company.displayName;
-    return ClipRRect(
-      borderRadius: AppRadii.card,
-      child: Stack(
-        children: <Widget>[
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: <Color>[Color(0xFF202528), Color(0xFF101315)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: AppRadii.card,
+        border: Border.all(color: scheme.outlineVariant),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.green.withValues(
+              alpha: theme.brightness == Brightness.dark ? 0.2 : 0.06,
             ),
-          ),
-          Positioned(
-            right: -90,
-            top: -110,
-            child: Container(
-              width: 320,
-              height: 320,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: <Color>[
-                    AppColors.orange.withValues(alpha: 0.22),
-                    AppColors.orange.withValues(alpha: 0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.xxl),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final wide = constraints.maxWidth >= 820;
-                final greeting = Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        const BrandMark(size: 28),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(
-                          companyName.toUpperCase(),
-                          style: AppTypography.style(
-                            size: 10,
-                            weight: FontWeight.w800,
-                            color: AppColors.orange,
-                            letterSpacing: 1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(
-                      actor == null
-                          ? l10n.t(
-                              'Your trading workspace',
-                              'तुमचे व्यापारी कार्यक्षेत्र',
-                            )
-                          : l10n.t(
-                              'Welcome back, ${actor!.name.split(' ').first}.',
-                              'पुन्हा स्वागत आहे, ${actor!.name.split(' ').first}.',
-                            ),
-                      style: AppTypography.style(
-                        size: wide ? 32 : 24,
-                        weight: FontWeight.w800,
-                        color: AppColors.darkInk,
-                        letterSpacing: wide ? -0.8 : -0.4,
-                        height: 1.14,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      child: Text(
-                        l10n.t(
-                          'Stock value, receivables, payables and cash reconcile '
-                              'against the same double-entry ledger.',
-                          'साठा मूल्य, येणे, देणे आणि रोख — सर्व एकाच दुहेरी-नोंद खतावणीशी जुळतात.',
-                        ),
-                        style: AppTypography.style(
-                          size: 13,
-                          weight: FontWeight.w500,
-                          color: AppColors.darkInkMuted,
-                          height: 1.55,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.sm,
-                      children: <Widget>[
-                        _HeroChip(
-                          icon: Icons.scale_outlined,
-                          label: l10n.t(
-                            'KG · Pieces · Bags',
-                            'किलो · नग · गोणी',
-                          ),
-                        ),
-                        _HeroChip(
-                          icon: Icons.event_available_outlined,
-                          label:
-                              '${l10n.dashboardFinancialYear} ${snapshot.financialYear.label}',
-                        ),
-                        _HeroChip(
-                          icon: Icons.wifi_off_rounded,
-                          label: l10n.t(
-                            'Local & offline',
-                            'स्थानिक आणि ऑफलाइन',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                );
-
-                final summary = _HeroSummary(snapshot: snapshot);
-                if (!wide) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      greeting,
-                      const SizedBox(height: AppSpacing.xl),
-                      summary,
-                    ],
-                  );
-                }
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
-                    Expanded(child: greeting),
-                    const SizedBox(width: AppSpacing.xxl),
-                    SizedBox(width: 280, child: summary),
-                  ],
-                );
-              },
-            ),
+            blurRadius: 28,
+            offset: const Offset(0, 8),
           ),
         ],
+      ),
+      child: ClipRRect(
+        borderRadius: AppRadii.card,
+        child: Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: <Color>[scheme.surface, scheme.surfaceContainerLow],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: -90,
+              top: -110,
+              child: Container(
+                width: 320,
+                height: 320,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: <Color>[
+                      AppColors.lime.withValues(
+                        alpha: theme.brightness == Brightness.dark
+                            ? 0.18
+                            : 0.55,
+                      ),
+                      AppColors.lime.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.xxl),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final wide = constraints.maxWidth >= 820;
+                  final greeting = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          const BrandMark(size: 28),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            companyName.toUpperCase(),
+                            style: AppTypography.style(
+                              size: 10,
+                              weight: FontWeight.w800,
+                              color: scheme.primary,
+                              letterSpacing: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        actor == null
+                            ? l10n.t(
+                                'Your trading workspace',
+                                'तुमचे व्यापारी कार्यक्षेत्र',
+                              )
+                            : l10n.t(
+                                'Hello, ${actor!.name.split(' ').first}.',
+                                'नमस्कार, ${actor!.name.split(' ').first}.',
+                              ),
+                        style: AppTypography.style(
+                          size: wide ? 28 : 22,
+                          weight: FontWeight.w800,
+                          color: scheme.onSurface,
+                          letterSpacing: wide ? -0.6 : -0.3,
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: Text(
+                          l10n.t(
+                            'Here is a complete overview of today\'s business.',
+                            'आजच्या व्यवसायाचा संपूर्ण आढावा येथे मिळेल.',
+                          ),
+                          style: AppTypography.style(
+                            size: 13,
+                            weight: FontWeight.w500,
+                            color: scheme.onSurfaceVariant,
+                            height: 1.55,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: <Widget>[
+                          _HeroChip(
+                            icon: Icons.scale_outlined,
+                            label: l10n.t(
+                              'KG · Pieces · Bags',
+                              'किलो · नग · गोणी',
+                            ),
+                          ),
+                          _HeroChip(
+                            icon: Icons.event_available_outlined,
+                            label:
+                                '${l10n.dashboardFinancialYear} ${snapshot.financialYear.label}',
+                          ),
+                          _HeroChip(
+                            icon: Icons.wifi_off_rounded,
+                            label: l10n.t(
+                              'Local & offline',
+                              'स्थानिक आणि ऑफलाइन',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+
+                  final summary = _HeroSummary(snapshot: snapshot);
+                  if (!wide) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        greeting,
+                        const SizedBox(height: AppSpacing.xl),
+                        summary,
+                      ],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
+                      Expanded(child: greeting),
+                      const SizedBox(width: AppSpacing.xxl),
+                      SizedBox(width: 280, child: summary),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -317,24 +339,25 @@ class _HeroChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: scheme.surface.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(icon, size: 14, color: AppColors.orange),
+          Icon(icon, size: 14, color: scheme.primary),
           const SizedBox(width: 6),
           Text(
             label,
             style: AppTypography.style(
               size: 11.5,
               weight: FontWeight.w700,
-              color: AppColors.darkInk,
+              color: scheme.onSurface,
             ),
           ),
         ],
@@ -350,6 +373,7 @@ class _HeroSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
     final items = <(String, String, IconData)>[
       (
@@ -371,9 +395,9 @@ class _HeroSummary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.24),
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(color: AppColors.darkLine),
+        color: scheme.surface.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -383,7 +407,7 @@ class _HeroSummary extends StatelessWidget {
             style: AppTypography.style(
               size: 9,
               weight: FontWeight.w800,
-              color: AppColors.darkInkMuted,
+              color: scheme.onSurfaceVariant,
               letterSpacing: 1.1,
             ),
           ),
@@ -391,7 +415,7 @@ class _HeroSummary extends StatelessWidget {
           for (var index = 0; index < items.length; index++) ...<Widget>[
             Row(
               children: <Widget>[
-                Icon(items[index].$3, size: 15, color: AppColors.orange),
+                Icon(items[index].$3, size: 15, color: scheme.primary),
                 const SizedBox(width: 7),
                 Expanded(
                   child: Text(
@@ -399,7 +423,7 @@ class _HeroSummary extends StatelessWidget {
                     style: AppTypography.style(
                       size: 11,
                       weight: FontWeight.w500,
-                      color: AppColors.darkInkMuted,
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -408,14 +432,14 @@ class _HeroSummary extends StatelessWidget {
                   style: AppTypography.style(
                     size: 12,
                     weight: FontWeight.w800,
-                    color: AppColors.darkInk,
+                    color: scheme.onSurface,
                   ),
                 ),
               ],
             ),
             if (index != items.length - 1) ...<Widget>[
               const SizedBox(height: AppSpacing.sm),
-              Divider(color: AppColors.darkLine, height: 1),
+              Divider(color: scheme.outlineVariant, height: 1),
               const SizedBox(height: AppSpacing.sm),
             ],
           ],
@@ -489,7 +513,6 @@ class _KpiGrid extends StatelessWidget {
             label: item.$2,
             value: item.$3,
             caption: item.$4,
-            tone: item.$5,
           ),
       ],
     );
@@ -502,75 +525,66 @@ class _KpiCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.caption,
-    required this.tone,
   });
 
   final IconData icon;
   final String label;
   final String value;
   final String caption;
-  final AppBadgeTone tone;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(AppRadii.md),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.style(
+                    size: 12,
+                    weight: FontWeight.w600,
+                    color: scheme.onSurfaceVariant,
+                    height: 1.3,
+                  ),
                 ),
-                child: Icon(icon, size: 19, color: theme.colorScheme.primary),
               ),
-              const Spacer(),
+              const SizedBox(width: AppSpacing.sm),
               Container(
-                width: 7,
-                height: 7,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
-                  color: switch (tone) {
-                    AppBadgeTone.success => AppColors.success,
-                    AppBadgeTone.warning => AppColors.warning,
-                    AppBadgeTone.info => AppColors.info,
-                    _ => theme.colorScheme.outline,
-                  },
-                  shape: BoxShape.circle,
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(10),
                 ),
+                child: Icon(icon, size: 17, color: scheme.primary),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+            value,
+            style: AppTypography.style(
+              size: 25,
+              weight: FontWeight.w800,
+              color: scheme.onSurface,
+              height: 1.15,
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            value,
-            style: AppTypography.style(
-              size: 27,
-              weight: FontWeight.w800,
-              color: theme.colorScheme.onSurface,
-              height: 1.15,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
             caption,
             style: AppTypography.style(
-              size: 10.5,
-              weight: FontWeight.w600,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.85),
+              size: 12,
+              weight: FontWeight.w500,
+              color: scheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -648,6 +662,7 @@ class _QuickActions extends StatelessWidget {
           SectionHeader(
             dense: true,
             title: l10n.t('Quick actions', 'त्वरित कृती'),
+            subtitle: l10n.t('One click', 'एक क्लिकमध्ये'),
           ),
           const SizedBox(height: AppSpacing.md),
           Wrap(
@@ -674,14 +689,89 @@ class _QuickAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return OutlinedButton.icon(
-      onPressed: onTap,
-      icon: Icon(icon, size: 17),
-      label: Text(label),
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        foregroundColor: theme.colorScheme.onSurface,
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 158,
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.lg,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(icon, size: 22, color: scheme.primary),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.style(
+                    size: 13,
+                    weight: FontWeight.w700,
+                    color: scheme.onSurface,
+                    height: 1.2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Light-green tip banner shown under quick actions, as in the reference UI.
+class _StockTipBanner extends StatelessWidget {
+  const _StockTipBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Icon(
+            Icons.lightbulb_outline_rounded,
+            size: 20,
+            color: scheme.primary,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              l10n.t(
+                'After every purchase and sale the stock ledger updates '
+                    'automatically. Use owner approval to change a posted entry.',
+                'प्रत्येक Purchase आणि Sale नंतर Stock Ledger आपोआप अपडेट होतो. '
+                    'चुकीची नोंद बदलण्यासाठी Owner Approval वापरा.',
+              ),
+              style: AppTypography.style(
+                size: 12.5,
+                weight: FontWeight.w600,
+                color: scheme.onSurface,
+                height: 1.45,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

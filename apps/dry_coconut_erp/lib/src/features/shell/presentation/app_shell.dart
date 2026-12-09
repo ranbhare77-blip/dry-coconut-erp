@@ -158,6 +158,7 @@ class _DesktopBody extends StatelessWidget {
               children: <Widget>[
                 _TopBar(
                   showPhaseBadge: expanded,
+                  destination: destination,
                   onOpenPalette: onOpenPalette,
                   onToggleTheme: onToggleTheme,
                   onLanguageSelected: onLanguageSelected,
@@ -273,6 +274,7 @@ class _MobileBody extends StatelessWidget {
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.showPhaseBadge,
+    required this.destination,
     required this.onOpenPalette,
     required this.onToggleTheme,
     required this.onLanguageSelected,
@@ -280,6 +282,7 @@ class _TopBar extends StatelessWidget {
   });
 
   final bool showPhaseBadge;
+  final NavDestination? destination;
   final VoidCallback onOpenPalette;
   final VoidCallback onToggleTheme;
   final ValueChanged<AppLanguage> onLanguageSelected;
@@ -302,18 +305,66 @@ class _TopBar extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final showFullSearch = constraints.maxWidth >= 720;
+          final currentLabel = destination?.label(l10n) ?? l10n.appName;
           return Row(
             children: <Widget>[
-              if (showFullSearch)
-                _CommandTrigger(onTap: onOpenPalette)
-              else
-                _IconAction(
-                  key: const Key('command-trigger'),
-                  icon: Icons.search_rounded,
-                  tooltip: l10n.shellSearchTooltip,
-                  onPressed: onOpenPalette,
+              if (showPhaseBadge) ...<Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        '${l10n.t('Workspace', 'कार्यक्षेत्र')} / $currentLabel',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.style(
+                          size: 11,
+                          weight: FontWeight.w600,
+                          color: theme.colorScheme.onSurfaceVariant,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        currentLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.style(
+                          size: 19,
+                          weight: FontWeight.w800,
+                          color: theme.colorScheme.onSurface,
+                          height: 1.15,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              const Spacer(),
+                const SizedBox(width: AppSpacing.md),
+              ] else ...<Widget>[
+                if (showFullSearch)
+                  _CommandTrigger(onTap: onOpenPalette)
+                else
+                  _IconAction(
+                    key: const Key('command-trigger'),
+                    icon: Icons.search_rounded,
+                    tooltip: l10n.shellSearchTooltip,
+                    onPressed: onOpenPalette,
+                  ),
+                const Spacer(),
+              ],
+              if (showPhaseBadge) ...<Widget>[
+                if (showFullSearch)
+                  _CommandTrigger(onTap: onOpenPalette)
+                else
+                  _IconAction(
+                    key: const Key('command-trigger'),
+                    icon: Icons.search_rounded,
+                    tooltip: l10n.shellSearchTooltip,
+                    onPressed: onOpenPalette,
+                  ),
+                const SizedBox(width: AppSpacing.md),
+              ],
               if (showPhaseBadge) ...<Widget>[
                 AppBadge(
                   label: l10n.shellPhaseBadge,
@@ -722,30 +773,48 @@ class _SideNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final width = expanded ? 256.0 : 84.0;
+    final width = expanded ? 248.0 : 84.0;
 
-    return Material(
-      color: AppColors.charcoalDeep,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border(
+          right: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+      ),
       child: SizedBox(
         width: width,
         child: Column(
           children: <Widget>[
             Padding(
               padding: EdgeInsets.fromLTRB(
-                expanded ? AppSpacing.xl : 0,
-                AppSpacing.xl,
-                expanded ? AppSpacing.xl : 0,
+                expanded ? AppSpacing.md : 0,
+                AppSpacing.lg,
+                expanded ? AppSpacing.md : 0,
                 AppSpacing.lg,
               ),
               child: expanded
-                  ? const AppLogo(onDark: true, markSize: 38)
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: ColoredBox(
+                        color: Colors.white,
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Image.asset(
+                            'assets/images/anjana_traders_logo.png',
+                            height: 78,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const AppLogo(markSize: 34),
+                          ),
+                        ),
+                      ),
+                    )
                   : const Center(child: BrandMark(size: 38)),
             ),
-            Divider(
-              height: 1,
-              color: AppColors.darkLine.withValues(alpha: 0.7),
-            ),
+            Divider(height: 1, color: theme.colorScheme.outlineVariant),
             Expanded(
               child: ListView(
                 padding: EdgeInsets.symmetric(
@@ -796,22 +865,19 @@ class _SideNavigation extends StatelessWidget {
                 ],
               ),
             ),
-            Divider(
-              height: 1,
-              color: AppColors.darkLine.withValues(alpha: 0.7),
-            ),
+            Divider(height: 1, color: theme.colorScheme.outlineVariant),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: expanded
                   ? const _LocalWorkspaceCard()
                   : Tooltip(
                       message: l10n.shellLocalWorkspace,
-                      child: const Padding(
-                        padding: EdgeInsets.all(AppSpacing.sm),
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.sm),
                         child: Icon(
                           Icons.wifi_off_rounded,
                           size: 19,
-                          color: AppColors.darkInkMuted,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -830,6 +896,7 @@ class _SideSectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -840,10 +907,10 @@ class _SideSectionLabel extends StatelessWidget {
       child: Text(
         label.toUpperCase(),
         style: AppTypography.style(
-          size: 9,
+          size: 10,
           weight: FontWeight.w800,
-          color: AppColors.darkInkMuted.withValues(alpha: 0.7),
-          letterSpacing: 1.4,
+          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.75),
+          letterSpacing: 1.3,
           height: 1.2,
         ),
       ),
@@ -856,9 +923,10 @@ class _RailDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Divider(
       height: AppSpacing.lg,
-      color: AppColors.darkLine.withValues(alpha: 0.6),
+      color: theme.colorScheme.outlineVariant,
       indent: AppSpacing.md,
       endIndent: AppSpacing.md,
     );
@@ -878,8 +946,10 @@ class _SideNavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final label = destination.label(l10n);
+    final scheme = theme.colorScheme;
 
     final content = Padding(
       padding: EdgeInsets.symmetric(
@@ -890,7 +960,7 @@ class _SideNavTile extends StatelessWidget {
         duration: const Duration(milliseconds: 140),
         height: 44,
         decoration: BoxDecoration(
-          color: selected ? AppColors.charcoalSoft : Colors.transparent,
+          color: selected ? scheme.primaryContainer : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadii.md),
         ),
         child: Material(
@@ -900,7 +970,7 @@ class _SideNavTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadii.md),
             child: Padding(
               padding: EdgeInsets.only(
-                left: expanded ? 0 : 0,
+                left: expanded ? AppSpacing.sm : 0,
                 right: expanded ? AppSpacing.md : 0,
               ),
               child: Row(
@@ -908,20 +978,10 @@ class _SideNavTile extends StatelessWidget {
                     ? MainAxisAlignment.start
                     : MainAxisAlignment.center,
                 children: <Widget>[
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 140),
-                    width: selected ? 3 : 0,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: AppColors.orange,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  SizedBox(width: expanded ? AppSpacing.md : 0),
                   Icon(
                     selected ? destination.selectedIcon : destination.icon,
                     size: 19,
-                    color: selected ? AppColors.orange : AppColors.darkInkMuted,
+                    color: selected ? scheme.primary : scheme.onSurfaceVariant,
                   ),
                   if (expanded) ...<Widget>[
                     const SizedBox(width: AppSpacing.md),
@@ -931,11 +991,11 @@ class _SideNavTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.style(
-                          size: 12.5,
+                          size: 13,
                           weight: selected ? FontWeight.w700 : FontWeight.w500,
                           color: selected
-                              ? AppColors.darkInk
-                              : AppColors.darkInkMuted,
+                              ? scheme.primary
+                              : scheme.onSurfaceVariant,
                           letterSpacing: 0.1,
                         ),
                       ),
@@ -962,21 +1022,23 @@ class _LocalWorkspaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.charcoalSoft,
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(color: AppColors.darkLine),
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
         children: <Widget>[
           Container(
             width: 8,
             height: 8,
-            decoration: const BoxDecoration(
-              color: AppColors.orange,
+            decoration: BoxDecoration(
+              color: scheme.primary,
               shape: BoxShape.circle,
             ),
           ),
@@ -990,7 +1052,7 @@ class _LocalWorkspaceCard extends StatelessWidget {
                   style: AppTypography.style(
                     size: 11.5,
                     weight: FontWeight.w700,
-                    color: AppColors.darkInk,
+                    color: scheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -999,7 +1061,7 @@ class _LocalWorkspaceCard extends StatelessWidget {
                   style: AppTypography.style(
                     size: 9.5,
                     weight: FontWeight.w500,
-                    color: AppColors.darkInkMuted,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -1010,7 +1072,7 @@ class _LocalWorkspaceCard extends StatelessWidget {
             style: AppTypography.style(
               size: 9,
               weight: FontWeight.w600,
-              color: AppColors.darkInkMuted.withValues(alpha: 0.7),
+              color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
             ),
           ),
         ],

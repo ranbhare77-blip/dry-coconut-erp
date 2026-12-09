@@ -86,7 +86,7 @@ final class AppLocalizations {
   String get shellSearchTooltip =>
       _pick('Open command palette', 'कमांड पॅलेट उघडा');
   String get shellPhaseBadge =>
-      _pick('Complete ERP · v1.0', 'संपूर्ण ईआरपी · v1.0');
+      _pick('Complete ERP · v1.1', 'संपूर्ण ईआरपी · v1.1');
   String get shellLocalWorkspace =>
       _pick('Local workspace', 'स्थानिक कार्यक्षेत्र');
   String get shellLanguage => _pick('Language', 'भाषा');

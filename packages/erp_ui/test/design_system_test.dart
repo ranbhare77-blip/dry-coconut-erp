@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AppTheme', () {
-    test('uses the warm paper canvas and charcoal ink', () {
+    test('uses the green-tinted paper canvas and deep green primary', () {
       expect(AppTheme.light.scaffoldBackgroundColor, AppColors.ivory);
       expect(AppTheme.light.colorScheme.onSurface, AppColors.ink);
       expect(AppTheme.light.colorScheme.primary, AppColors.orangeDeep);

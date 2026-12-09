@@ -194,7 +194,7 @@ class _BrandPanel extends StatelessWidget {
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: <Color>[Color(0xFF202528), Color(0xFF0E1113)],
+                  colors: <Color>[Color(0xFF166534), Color(0xFF0C3B21)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),

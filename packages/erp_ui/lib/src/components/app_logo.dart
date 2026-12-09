@@ -22,7 +22,7 @@ class BrandMark extends StatelessWidget {
   }
 }
 
-/// Brand mark plus wordmark. Use [onDark] on the charcoal navigation rail.
+/// Brand mark plus wordmark. Use [onDark] on dark navigation surfaces.
 class AppLogo extends StatelessWidget {
   const AppLogo({
     super.key,
@@ -91,7 +91,7 @@ class _BrandMarkPainter extends CustomPainter {
     );
     final backgroundPaint = Paint()
       ..shader = const LinearGradient(
-        colors: <Color>[Color(0xFF262B2E), Color(0xFF101315)],
+        colors: <Color>[Color(0xFF166534), Color(0xFF0C3B21)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ).createShader(rect);
@@ -103,9 +103,9 @@ class _BrandMarkPainter extends CustomPainter {
     final nutPaint = Paint()
       ..shader = const LinearGradient(
         colors: <Color>[
-          Color(0xFFFF964F),
-          Color(0xFFF26B1D),
-          Color(0xFFC84805),
+          Color(0xFFF7FEE7),
+          Color(0xFFBBF7D0),
+          Color(0xFF4ADE80),
         ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
@@ -118,13 +118,13 @@ class _BrandMarkPainter extends CustomPainter {
       1.1,
       false,
       Paint()
-        ..color = const Color(0xFFFFB27D).withValues(alpha: 0.4)
+        ..color = const Color(0xFFDCFCE7).withValues(alpha: 0.65)
         ..style = PaintingStyle.stroke
         ..strokeWidth = extent * 0.02
         ..strokeCap = StrokeCap.round,
     );
 
-    final dotPaint = Paint()..color = const Color(0xFF171A1C);
+    final dotPaint = Paint()..color = const Color(0xFF14532D);
     final dotRadius = extent * 0.04;
     canvas.drawCircle(
       center + Offset(-extent * 0.086, -extent * 0.055),
@@ -167,7 +167,7 @@ class _BrandMarkPainter extends CustomPainter {
       ..close();
     final leafPaint = Paint()
       ..shader = const LinearGradient(
-        colors: <Color>[Color(0xFFFBF7EF), Color(0xFFD9DDD3)],
+        colors: <Color>[Color(0xFFDCFCE7), Color(0xFF86EFAC)],
         begin: Alignment.bottomLeft,
         end: Alignment.topRight,
       ).createShader(rect);
@@ -186,7 +186,7 @@ class _BrandMarkPainter extends CustomPainter {
     canvas.drawPath(
       vein,
       Paint()
-        ..color = const Color(0xFF171A1C).withValues(alpha: 0.18)
+        ..color = const Color(0xFF14532D).withValues(alpha: 0.18)
         ..style = PaintingStyle.stroke
         ..strokeWidth = extent * 0.014
         ..strokeCap = StrokeCap.round,
