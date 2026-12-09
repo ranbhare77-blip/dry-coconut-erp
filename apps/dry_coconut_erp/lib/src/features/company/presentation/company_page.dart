@@ -62,7 +62,7 @@ class CompanyPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   _CompanyForm(
-                    key: ValueKey<DateTime>(resolved.updatedAt),
+                    key: ValueKey<DateTime?>(resolved.updatedAt),
                     profile: resolved,
                     canEdit: canManage,
                   ),

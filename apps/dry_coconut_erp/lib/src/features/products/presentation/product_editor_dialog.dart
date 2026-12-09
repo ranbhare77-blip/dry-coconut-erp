@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../../localization/app_localizations.dart';
 import '../../../localization/formatters.dart';
 import '../../../localization/labels.dart';
-import '../../../widgets/common.dart';
 
 Future<Product?> showProductEditor(BuildContext context, {Product? product}) {
   return showDialog<Product>(

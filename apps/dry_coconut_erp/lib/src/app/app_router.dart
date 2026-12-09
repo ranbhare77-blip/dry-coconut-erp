@@ -1,3 +1,5 @@
+import 'package:erp_core/erp_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -327,7 +329,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-final class _SessionRefresh extends ChangeNotifier {
+class _SessionRefresh extends ChangeNotifier {
   _SessionRefresh(Ref ref) {
     ref.listen<AsyncValue<SessionState>>(sessionControllerProvider, (
       previous,

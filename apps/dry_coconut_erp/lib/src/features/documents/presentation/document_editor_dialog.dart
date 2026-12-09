@@ -38,17 +38,27 @@ class _LineDraft {
   factory _LineDraft.fromLine(DocumentLine line) {
     return _LineDraft(
       productId: line.productId,
-      description: line.description,
-      qtyKg: formatQty(line.qtyKg) == '0' ? '' : formatQty(line.qtyKg),
-      qtyPieces: formatQty(line.qtyPieces) == '0'
-          ? ''
-          : formatQty(line.qtyPieces),
-      qtyBags: formatQty(line.qtyBags) == '0' ? '' : formatQty(line.qtyBags),
-      rate: formatMoney(line.ratePaise, withSymbol: false),
-      discount: line.discountPaise == 0
-          ? ''
-          : formatMoney(line.discountPaise, withSymbol: false),
-      gstRate: (line.gstRateBasisPoints / 100).toString(),
+      description: TextEditingController(text: line.description),
+      qtyKg: TextEditingController(
+        text: formatQty(line.qtyKg) == '0' ? '' : formatQty(line.qtyKg),
+      ),
+      qtyPieces: TextEditingController(
+        text: formatQty(line.qtyPieces) == '0' ? '' : formatQty(line.qtyPieces),
+      ),
+      qtyBags: TextEditingController(
+        text: formatQty(line.qtyBags) == '0' ? '' : formatQty(line.qtyBags),
+      ),
+      rate: TextEditingController(
+        text: formatMoney(line.ratePaise, withSymbol: false),
+      ),
+      discount: TextEditingController(
+        text: line.discountPaise == 0
+            ? ''
+            : formatMoney(line.discountPaise, withSymbol: false),
+      ),
+      gstRate: TextEditingController(
+        text: (line.gstRateBasisPoints / 100).toString(),
+      ),
     );
   }
 
@@ -58,13 +68,17 @@ class _LineDraft {
         : product.saleRatePaise;
     return _LineDraft(
       productId: product.id,
-      description: '',
-      qtyKg: '',
-      qtyPieces: '',
-      qtyBags: '',
-      rate: rate == 0 ? '' : formatMoney(rate, withSymbol: false),
-      discount: '',
-      gstRate: (product.gstRateBasisPoints / 100).toString(),
+      description: TextEditingController(),
+      qtyKg: TextEditingController(),
+      qtyPieces: TextEditingController(),
+      qtyBags: TextEditingController(),
+      rate: TextEditingController(
+        text: rate == 0 ? '' : formatMoney(rate, withSymbol: false),
+      ),
+      discount: TextEditingController(),
+      gstRate: TextEditingController(
+        text: (product.gstRateBasisPoints / 100).toString(),
+      ),
     );
   }
 
@@ -884,19 +898,19 @@ class _LineEditor extends StatelessWidget {
             runSpacing: AppSpacing.md,
             children: <Widget>[
               _QtyField(
-                label: '${l10n.t('KG', 'किलो')}',
+                label: l10n.t('KG', 'किलो'),
                 controller: line.qtyKg,
                 primary: unit == StockUnit.kg,
                 onChanged: onChanged,
               ),
               _QtyField(
-                label: '${l10n.t('Pieces', 'नग')}',
+                label: l10n.t('Pieces', 'नग'),
                 controller: line.qtyPieces,
                 primary: unit == StockUnit.pieces,
                 onChanged: onChanged,
               ),
               _QtyField(
-                label: '${l10n.t('Bags', 'गोणी')}',
+                label: l10n.t('Bags', 'गोणी'),
                 controller: line.qtyBags,
                 primary: unit == StockUnit.bags,
                 onChanged: onChanged,

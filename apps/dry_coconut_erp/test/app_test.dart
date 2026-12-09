@@ -3,6 +3,7 @@ import 'package:dry_coconut_erp/src/features/settings/application/settings_contr
 import 'package:dry_coconut_erp/src/features/settings/application/storage_controller.dart';
 import 'package:dry_coconut_erp/src/localization/app_localizations.dart';
 import 'package:erp_core/erp_core.dart';
+import 'package:erp_data/erp_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -8,7 +8,6 @@ import '../../../app/app_router.dart';
 import '../../../core/providers/data_providers.dart';
 import '../../../localization/app_localizations.dart';
 import '../../../localization/formatters.dart';
-import '../../../localization/labels.dart';
 import '../../../widgets/common.dart';
 import '../../auth/application/session_controller.dart';
 import '../../documents/presentation/document_editor_dialog.dart';

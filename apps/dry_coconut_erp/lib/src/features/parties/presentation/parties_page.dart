@@ -165,7 +165,7 @@ class _PartiesPageState extends ConsumerState<PartiesPage> {
                               'अजून $kindLabel नाहीत',
                             ),
                             message: l10n.t(
-                              'Add the first ${kindLabel} to start recording invoices and payments.',
+                              'Add the first $kindLabel to start recording invoices and payments.',
                               'इनव्हॉइस आणि देयके नोंदवण्यासाठी पहिला $kindLabel जोडा.',
                             ),
                             action: canManage

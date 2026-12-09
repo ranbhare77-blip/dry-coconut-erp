@@ -3,9 +3,9 @@ import 'package:erp_ui/erp_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../localization/app_localizations.dart';
-import '../../localization/formatters.dart';
-import '../../localization/labels.dart';
+import '../localization/app_localizations.dart';
+import '../localization/formatters.dart';
+import '../localization/labels.dart';
 
 /// Renders an async value with honest loading, error and empty states.
 class AsyncPanel<T> extends StatelessWidget {
@@ -304,10 +304,16 @@ Future<void> runAction(
   final l10n = AppLocalizations.of(context);
   try {
     await action();
+    if (!context.mounted) {
+      return;
+    }
     if (success != null && messenger != null) {
       messenger.showSnackBar(SnackBar(content: Text(success)));
     }
   } on AppFailure catch (failure) {
+    if (!context.mounted) {
+      return;
+    }
     if (messenger != null) {
       messenger.showSnackBar(
         SnackBar(
@@ -317,6 +323,9 @@ Future<void> runAction(
       );
     }
   } on Object catch (error) {
+    if (!context.mounted) {
+      return;
+    }
     if (messenger != null) {
       messenger.showSnackBar(
         SnackBar(

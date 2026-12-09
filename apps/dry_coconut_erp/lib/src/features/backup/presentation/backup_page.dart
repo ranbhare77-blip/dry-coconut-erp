@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/data_providers.dart';
 import '../../../core/repository/repository_provider.dart';
+import '../../../features/auth/application/session_controller.dart';
 import '../../../localization/app_localizations.dart';
 import '../../../localization/formatters.dart';
 import '../../../widgets/common.dart';

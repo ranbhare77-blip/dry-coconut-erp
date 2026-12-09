@@ -2,13 +2,14 @@ import 'package:erp_ui/erp_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../localization/app_localizations.dart';
+import 'common.dart';
 
 /// Column definition for a responsive report table.
 final class ReportColumn {
   const ReportColumn(this.label, {this.flex = 2, this.numeric = false});
 
   final String label;
-  final int flex;
+  final double flex;
   final bool numeric;
 }
 

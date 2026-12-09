@@ -1,4 +1,3 @@
-import 'package:erp_core/erp_core.dart';
 import 'package:erp_ui/erp_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/app_router.dart';
 import '../../../core/config/app_config.dart';
 import '../../../localization/app_localizations.dart';
+import '../../../localization/labels.dart';
 import '../../auth/application/session_controller.dart';
 import '../application/settings_actions.dart';
 import '../application/settings_controller.dart';
@@ -165,6 +165,9 @@ class _AccountCard extends ConsumerWidget {
             key: const Key('sign-out'),
             onPressed: () async {
               await ref.read(sessionControllerProvider.notifier).signOut();
+              if (!context.mounted) {
+                return;
+              }
               context.go(AppRoutes.splash);
             },
             icon: const Icon(Icons.logout_rounded, size: 18),

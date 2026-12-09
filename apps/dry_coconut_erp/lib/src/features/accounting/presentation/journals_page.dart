@@ -252,7 +252,7 @@ class _JournalTile extends StatelessWidget {
 }
 
 final class _JournalLineDraft {
-  _JournalLineDraft({this.accountId});
+  _JournalLineDraft();
 
   String? accountId;
   final TextEditingController debit = TextEditingController();

@@ -10,8 +10,8 @@ class AuthScaffold extends StatelessWidget {
     required this.eyebrow,
     required this.title,
     required this.subtitle,
-    required this.child,
     this.footer,
+    required this.child,
   });
 
   final String eyebrow;
@@ -42,8 +42,8 @@ class AuthScaffold extends StatelessWidget {
                         eyebrow: eyebrow,
                         title: title,
                         subtitle: subtitle,
-                        child: child,
                         footer: footer,
+                        child: child,
                       ),
                     ],
                   ),
@@ -66,8 +66,8 @@ class AuthScaffold extends StatelessWidget {
                                 eyebrow: eyebrow,
                                 title: title,
                                 subtitle: subtitle,
-                                child: child,
                                 footer: footer,
+                                child: child,
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               Text(
@@ -100,8 +100,8 @@ class _FormCard extends StatelessWidget {
     required this.eyebrow,
     required this.title,
     required this.subtitle,
-    required this.child,
     this.footer,
+    required this.child,
   });
 
   final String eyebrow;
