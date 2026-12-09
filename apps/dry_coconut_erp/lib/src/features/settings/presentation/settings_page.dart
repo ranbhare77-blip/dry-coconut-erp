@@ -6,6 +6,7 @@ import '../../../core/config/app_config.dart';
 import '../../../localization/app_localizations.dart';
 import '../application/settings_actions.dart';
 import '../application/settings_controller.dart';
+import '../application/storage_controller.dart';
 import '../domain/app_settings.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -19,6 +20,7 @@ class SettingsPage extends ConsumerWidget {
     final appearance = _AppearanceCard(themeMode: settings.themeMode);
     final language = _LanguageCard(language: settings.language);
     final workspace = const _WorkspaceCard();
+    final storage = const _StorageCard();
     final reset = const _ResetCard();
 
     return SingleChildScrollView(
@@ -48,6 +50,8 @@ class SettingsPage extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.xl),
                         workspace,
                         const SizedBox(height: AppSpacing.xl),
+                        storage,
+                        const SizedBox(height: AppSpacing.xl),
                         reset,
                       ],
                     );
@@ -72,6 +76,8 @@ class SettingsPage extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             workspace,
+                            const SizedBox(height: AppSpacing.xl),
+                            storage,
                             const SizedBox(height: AppSpacing.xl),
                             reset,
                           ],
@@ -389,16 +395,6 @@ class _WorkspaceCard extends StatelessWidget {
             label: l10n.settingsPlatformLabel,
             value: AppConfig.platformLabel,
           ),
-          _InfoRow(
-            icon: Icons.storage_rounded,
-            label: l10n.settingsStorageLabel,
-            value: l10n.settingsStorageValue,
-          ),
-          _InfoRow(
-            icon: Icons.inventory_2_outlined,
-            label: l10n.settingsDatabaseLabel,
-            value: l10n.settingsDatabaseValue,
-          ),
           const SizedBox(height: AppSpacing.lg),
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
@@ -435,6 +431,7 @@ class _WorkspaceCard extends StatelessWidget {
 
 class _InfoRow extends StatelessWidget {
   const _InfoRow({
+    super.key,
     required this.icon,
     required this.label,
     required this.value,
@@ -473,6 +470,230 @@ class _InfoRow extends StatelessWidget {
       ),
     );
   }
+}
+
+class _StorageCard extends ConsumerWidget {
+  const _StorageCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final workspace = ref.watch(workspaceMetadataProvider);
+    final async = ref.watch(storageDiagnosticsControllerProvider);
+    final diagnostics = async.valueOrNull;
+
+    return AppCard(
+      key: const Key('storage-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SectionHeader(
+            title: l10n.settingsStorageTitle,
+            subtitle: l10n.settingsStorageBody,
+            trailing: diagnostics == null
+                ? null
+                : AppBadge(
+                    label: diagnostics.isHealthy
+                        ? l10n.settingsStorageHealthy
+                        : l10n.settingsStorageAttention,
+                    tone: diagnostics.isHealthy
+                        ? AppBadgeTone.success
+                        : AppBadgeTone.danger,
+                    icon: diagnostics.isHealthy
+                        ? Icons.check_circle_rounded
+                        : Icons.error_outline_rounded,
+                  ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          if (async.isLoading)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadii.pill),
+              child: const LinearProgressIndicator(minHeight: 3),
+            ),
+          if (diagnostics == null)
+            async.hasError
+                ? _StorageError(
+                    onRetry: () => ref
+                        .read(storageDiagnosticsControllerProvider.notifier)
+                        .refresh(),
+                  )
+                : Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.lg,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Text(
+                            l10n.settingsStorageLoading,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+          else ...<Widget>[
+            _InfoRow(
+              key: const Key('storage-schema'),
+              icon: Icons.account_tree_outlined,
+              label: l10n.settingsStorageSchema,
+              value: '${diagnostics.schemaVersion}',
+            ),
+            _InfoRow(
+              key: const Key('storage-engine'),
+              icon: Icons.memory_rounded,
+              label: l10n.settingsStorageEngine,
+              value:
+                  'SQLite ${diagnostics.sqliteVersion} · '
+                  '${diagnostics.journalMode.toUpperCase()}',
+            ),
+            _InfoRow(
+              key: const Key('storage-size'),
+              icon: Icons.sd_storage_outlined,
+              label: l10n.settingsStorageSize,
+              value: _formatBytes(diagnostics.databaseBytes),
+            ),
+            _InfoRow(
+              key: const Key('storage-installation'),
+              icon: Icons.fingerprint_rounded,
+              label: l10n.settingsStorageInstallation,
+              value: workspace.installationId,
+            ),
+            _InfoRow(
+              icon: Icons.event_outlined,
+              label: l10n.settingsStorageCreated,
+              value: _formatTimestamp(workspace.createdAt),
+            ),
+            _InfoRow(
+              icon: Icons.history_rounded,
+              label: l10n.settingsStorageLastOpened,
+              value: _formatTimestamp(workspace.lastOpenedAt),
+            ),
+            _InfoRow(
+              key: const Key('storage-integrity'),
+              icon: Icons.verified_outlined,
+              label: l10n.settingsStorageIntegrity,
+              value: diagnostics.isHealthy
+                  ? '${diagnostics.fullCheck ? l10n.settingsStorageFullPassed : l10n.settingsStorageQuickPassed}'
+                        ' · ${l10n.storageCheckedAt(_formatTimestamp(diagnostics.checkedAt))}'
+                  : l10n.settingsStorageFailed,
+            ),
+            if (!diagnostics.isHealthy) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              for (final message in <String>[
+                if (!diagnostics.foreignKeysEnabled)
+                  l10n.settingsStorageForeignKeysDisabled,
+                ...diagnostics.integrityErrors,
+                ...diagnostics.foreignKeyErrors,
+              ].take(5))
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: 24,
+                    bottom: AppSpacing.xs,
+                  ),
+                  child: Text(
+                    message,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+            OutlinedButton.icon(
+              key: const Key('storage-integrity-button'),
+              onPressed: async.isLoading
+                  ? null
+                  : () => ref
+                        .read(storageDiagnosticsControllerProvider.notifier)
+                        .verify(),
+              icon: const Icon(Icons.fact_check_outlined, size: 18),
+              label: Text(l10n.settingsStorageVerify),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _StorageError extends StatelessWidget {
+  const _StorageError({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.errorContainer,
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Icon(
+            Icons.error_outline_rounded,
+            size: 18,
+            color: theme.colorScheme.onErrorContainer,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  l10n.settingsStorageError,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onErrorContainer,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                TextButton(
+                  key: const Key('storage-refresh-button'),
+                  onPressed: onRetry,
+                  child: Text(l10n.settingsStorageRefresh),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatTimestamp(DateTime value) {
+  final local = value.toLocal();
+  String two(int number) => number.toString().padLeft(2, '0');
+  return '${local.year}-${two(local.month)}-${two(local.day)} '
+      '${two(local.hour)}:${two(local.minute)}';
+}
+
+String _formatBytes(int bytes) {
+  if (bytes < 1024) {
+    return '$bytes B';
+  }
+  final kilobytes = bytes / 1024;
+  if (kilobytes < 1024) {
+    return '${kilobytes.toStringAsFixed(1)} KB';
+  }
+  return '${(kilobytes / 1024).toStringAsFixed(1)} MB';
 }
 
 class _ResetCard extends ConsumerWidget {

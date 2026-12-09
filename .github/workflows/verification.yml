@@ -1,4 +1,4 @@
-name: Phase 1 verification
+name: Verification
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: phase1-${{ github.ref }}
+  group: verification-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
   verify:
     name: Format, analyze and test
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -30,9 +30,14 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Install host SQLite for persistence tests
+        run: sudo apt-get update && sudo apt-get install --yes libsqlite3-dev
+
       - name: Resolve dependencies
         run: |
           cd packages/erp_core
+          dart pub get
+          cd ../erp_data
           dart pub get
           cd ../erp_ui
           flutter pub get
@@ -42,8 +47,18 @@ jobs:
       - name: Verify formatting
         run: dart format --output=none --set-exit-if-changed apps packages
 
+      - name: Verify generated Drift code
+        working-directory: packages/erp_data
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          git diff --exit-code -- lib/src/database/app_database.g.dart
+
       - name: Analyze core package
         working-directory: packages/erp_core
+        run: dart analyze
+
+      - name: Analyze data package
+        working-directory: packages/erp_data
         run: dart analyze
 
       - name: Analyze design package
@@ -56,6 +71,10 @@ jobs:
 
       - name: Test core package
         working-directory: packages/erp_core
+        run: dart test
+
+      - name: Test data package
+        working-directory: packages/erp_data
         run: dart test
 
       - name: Test design package

@@ -11,18 +11,21 @@ sidebar to an icon rail to phone bottom navigation.
 ┌────────────────────────────────────────────────────────────┐
 │ apps/dry_coconut_erp                                       │
 │  app bootstrap · GoRouter · adaptive shell · feature UI   │
-└───────────────┬───────────────────────────┬────────────────┘
-                │                           │
-┌───────────────▼─────────────┐ ┌───────────▼────────────────┐
-│ packages/erp_ui             │ │ packages/erp_core           │
-│ brand theme, components,    │ │ pure Dart money, GST, FY,  │
-│ responsive primitives       │ │ failures, roles            │
-└─────────────────────────────┘ └────────────────────────────┘
+└───────┬───────────────────┬───────────────────┬────────────┘
+        │                   │                   │
+┌───────▼─────────┐ ┌───────▼─────────┐ ┌───────▼────────────┐
+│ packages/erp_ui │ │ packages/erp_    │ │ packages/erp_core  │
+│ brand theme,    │ │ data             │ │ pure Dart money,   │
+│ components,     │ │ Drift schema,    │ │ GST, FY, failures, │
+│ responsive      │ │ migrations,      │ │ roles, storage     │
+│ primitives      │ │ SQLite repos     │ │ contracts          │
+└─────────────────┘ └──────────────────┘ └────────────────────┘
 ```
 
-Dependencies point inward. `erp_core` imports only Dart and `meta`. `erp_ui`
-imports Flutter and has no knowledge of ERP business data. The application
-imports both. The domain package never imports the design package or the app.
+Dependencies point inward. `erp_core` imports only Dart and `meta`. `erp_data`
+imports `erp_core`, Drift and SQLite; it never imports Flutter. `erp_ui` imports
+Flutter and has no knowledge of ERP business data. The application imports the
+three packages and is the only place that opens a database file.
 
 ## Package responsibilities
 
@@ -38,6 +41,9 @@ Pure Dart, independently testable, shared by future server-side tests:
 | `financial_year.dart` | 1 April–31 March financial years with exclusive end boundary. |
 | `permissions.dart` | Default owner/accountant/staff permission matrices. |
 | `result.dart` | Sealed `Result<T>` and typed `AppFailure` hierarchy. |
+| `storage/workspace_metadata.dart` | Workspace identity model and repository contract. |
+| `storage/storage_diagnostics.dart` | Read-only database health model and repository contract. |
+| `storage/document_sequence.dart` | Document kinds, numbering state and atomic allocation contract. |
 
 Why not use a decimal package? Money in this business is always whole paise.
 Integer arithmetic avoids binary floating point, is fast and has no dependency.
@@ -57,28 +63,42 @@ Branding is painted where possible (`BrandMark` is a `CustomPainter`), so the
 mark stays sharp at every scale. The raster icon is only used for platform
 launchers.
 
+### `packages/erp_data` — persistence
+
+Pure Dart, no Flutter imports:
+
+| File | Responsibility |
+| --- | --- |
+| `database/app_database.dart` | Drift tables, schema version, migration strategy, durability pragmas and generated row classes. |
+| `database/database_file_guard.dart` | Pre-open inspection, backup before upgrade, refusal of foreign or newer files. |
+| `repositories/drift_workspace_metadata_repository.dart` | Stable installation identity and open timestamps. |
+| `repositories/drift_document_sequence_repository.dart` | `ensureSequence` plus atomic `UPDATE … RETURNING` allocation. |
+| `repositories/drift_storage_diagnostics_repository.dart` | Pragma, integrity and foreign-key checks. |
+
+Generated Drift code is committed as `app_database.g.dart`. CI regenerates it
+and fails if the checked-in file differs.
+
 ### `apps/dry_coconut_erp` — application
 
 Feature-first layout:
 
 ```
 lib/
-├── main.dart                 # bootstrap and failure handling
+├── main.dart                 # bootstrap: window, preferences, database
 └── src/
     ├── app/                  # MaterialApp, router, not-found screen, startup error
     ├── core/                 # app metadata, Windows window setup
     ├── features/
     │   ├── dashboard/
     │   ├── modules/          # domain model, catalogue, list + detail pages
-    │   ├── settings/         # settings domain, controller, page
+    │   ├── settings/         # settings, storage diagnostics, page
     │   └── shell/            # adaptive shell, navigation, command palette
     └── localization/         # English + Marathi delegate
 ```
 
-There are no repository interfaces with fake implementations in Phase 1. When
-Phase 2 adds persistence, repositories belong behind the domain boundary and
-the app will depend on abstractions, not Drift directly. Adding empty
-repositories now would be architecture theatre, not working code.
+Feature code depends on the repository contracts in `erp_core`. The Drift
+implementations are constructed only in `main.dart`, which keeps the database
+replaceable for tests and future sync work.
 
 ## State management and persistence
 
@@ -89,13 +109,34 @@ Riverpod is used at the application edge:
   with retry and copyable details.
 - `settingsControllerProvider` is a `Notifier` that loads theme and language,
   writes changes and reports storage failures as a typed exception.
+- `workspaceMetadataProvider` is overridden with the identity loaded from
+  SQLite during bootstrap.
+- `storageDiagnosticsRepositoryProvider` is overridden with the Drift
+  implementation; `storageDiagnosticsControllerProvider` loads a quick check and
+  can run a full check on demand.
 - `themeModeProvider` and `localeProvider` are small derived providers.
 - `appRouterProvider` owns one `GoRouter` for the app lifetime.
 
-Settings are the only persisted state in Phase 1. Keys are
-`settings.theme_mode` and `settings.language`. Reset removes both keys and returns
-to system theme plus English. No business records exist yet, so reset is safe and
-the UI says so.
+Theme and language remain in `SharedPreferences` (`settings.theme_mode`,
+`settings.language`) because they are interface preferences, not business
+records. Resetting them does not touch the database. Workspace identity,
+document numbering and future business tables live in SQLite.
+
+### Database lifecycle
+
+1. Bootstrap resolves the application-support directory and the
+   `dry_coconut_erp.sqlite` path.
+2. `DatabaseFileGuard` inspects the file and creates a pre-upgrade backup when
+   required.
+3. Drift opens the file with WAL, `synchronous = FULL`, foreign keys and a busy
+   timeout.
+4. Workspace metadata is loaded or created.
+5. Repositories are injected into `ProviderScope`; `runApp` starts only after
+   the database is usable.
+6. Any failure closes the database and shows the startup error screen rather
+   than running against a partially opened store.
+
+Schema history and rollback are documented in `docs/phase-2.md`.
 
 ## Routing
 
@@ -214,28 +255,42 @@ database and server boundary; the UI will only hide what a role cannot use.
 ## Error handling
 
 - `Result<T>` and typed failures are ready for repository boundaries.
-- Bootstrap catches preference-storage failure, logs it and shows a branded
-  retry screen with copyable details.
+- Bootstrap catches preference-storage and database failures, logs them and
+  shows a branded retry screen with copyable details.
 - Settings writes fail visibly with a snackbar; the session state remains usable.
+- The storage card surfaces integrity and foreign-key failures instead of
+  reporting a green status unconditionally.
 - Routing has a real not-found page inside the shell.
 - Module detail pages handle unknown module IDs.
 - No placeholder success messages or fabricated business calculations exist.
 
-## Future persistence direction
+## Persistence architecture
 
-Phase 2 will add SQLite via Drift as the local source of truth:
+Phase 2 implements the local source of truth with SQLite via Drift:
 
 - Versioned schema migrations with forward-only steps and a documented rollback
   strategy.
-- Repositories in the data layer implementing domain interfaces.
-- A sync outbox for Supabase later; the app must remain fully usable offline.
-- Weighted-average valuation calculated from stock movements, with the
-  calculation tested against known purchase/sale/return scenarios.
+- A pre-open guard that refuses newer schemas, foreign application IDs and
+  unrecognised unversioned files.
+- A verified file backup before every upgrade.
+- Repositories in the data layer implementing pure-Dart domain interfaces.
+- Atomic document numbering, scoped by document type and financial year.
+- On-device integrity diagnostics with `quick_check`, `integrity_check` and
+  `foreign_key_check`.
+- Durability settings appropriate to accounting: WAL, `synchronous = FULL`,
+  foreign keys and a busy timeout.
+
+Later phases add:
+
+- Company, master data and transaction tables through new forward migrations.
+- A sync outbox for Supabase; the app must remain fully usable offline.
+- Weighted-average valuation calculated from stock movements, tested against
+  known purchase/sale/return scenarios.
 - Role and permission checks duplicated server-side; the local database is not
   trusted for authorisation.
 
-Supabase, Drift and sync dependencies are **not** added in Phase 1. The app has
-no unused infrastructure placeholders and no fake repository implementations.
+Supabase and sync dependencies are still absent. The app has no unused
+infrastructure placeholders and no fake repository implementations.
 
 ## Platform configuration
 
@@ -245,7 +300,7 @@ no unused infrastructure placeholders and no fake repository implementations.
 - `window_manager` centers the window and sets the minimum size; it does not
   replace the native title bar.
 - Runner resources carry the branded icon and friendly product metadata.
-- Release build is compiled by CI on `windows-latest`.
+- Release build is compiled by CI on `windows-2022`.
 
 ### Android
 
@@ -254,13 +309,15 @@ no unused infrastructure placeholders and no fake repository implementations.
 - Adaptive and legacy launcher icons, Android 12 splash screen.
 - Internet and network-state permissions are declared for future HTTPS sync;
   cleartext HTTP is disabled and Android backup is off.
-- Debug APK is built by CI. Release signing uses `android/key.properties` when
-  present and falls back to debug signing for local experiments; never distribute
-  that fallback.
+- SQLite is bundled through `sqlite3_flutter_libs`, so no system SQLite version
+  is assumed.
+- Debug and split-per-ABI release APKs are built by CI. Release signing uses
+  `android/key.properties` when present and falls back to debug signing for local
+  experiments; never distribute that fallback.
 
 ### Privacy and secrets
 
-- No credentials, API keys or environment values are required in Phase 1.
+- No credentials, API keys or environment values are required.
 - `.env`, `*.jks`, `*.keystore`, `key.properties` and local SDK state are ignored.
 - Future Supabase keys will be supplied at build/run time, with row-level
   security enforced server-side.
@@ -269,22 +326,34 @@ no unused infrastructure placeholders and no fake repository implementations.
 
 | Layer | What is tested |
 | --- | --- |
-| `erp_core` unit tests | Money parsing/formatting/arithmetic, GST rounding and balance, GSTIN checksum, financial-year boundaries, permissions, `Result`. |
+| `erp_core` unit tests | Money parsing/formatting/arithmetic, GST rounding and balance, GSTIN checksum, financial-year boundaries, permissions, `Result`, document numbering models, storage diagnostics, workspace metadata. |
+| `erp_data` tests | File guard, v1→v2 migration with backup, reopen persistence, metadata identity, atomic concurrent numbering, WAL diagnostics and foreign-key detection. |
 | `erp_ui` widget tests | Theme tokens, typography, breakpoints, brand mark, card interaction, badge rendering. |
-| App tests | Dashboard honesty, module search/filter/detail, language switch, theme switch, persisted startup, settings reset, command palette keyboard flow, compact bottom navigation, not-found routing. |
-| CI builds | Android debug APK and Windows release bundle compile from a clean checkout. |
+| App tests | Dashboard honesty, module search/filter/detail, language switch, theme switch, persisted startup, settings reset, local database card and full integrity action, command palette keyboard flow, compact bottom navigation, not-found routing. |
+| CI builds | Android debug and split-per-ABI release APKs plus the Windows release bundle compile from a clean checkout. |
 
 Tests use the real bundled Manrope/Devanagari fonts so layout assertions are not
-based on the test-only fallback font.
+based on the test-only fallback font. `erp_data` tests use real temporary SQLite
+files, not mocks; the app storage test also runs against an in-memory Drift
+database.
 
-## Deliberate Phase 1 exclusions
+## Phase 2 boundaries
 
-- No database or migrations.
-- No login, user records or approval workflow.
-- No purchases, sales, stock, tax filing or financial statements.
-- No cloud sync, backups or reports.
-- No fake dashboard numbers or dummy business records.
+Delivered:
 
-When the user asks for Phase 2, the next delivery adds the offline database,
-schema migrations, repositories and data-preserving persistence tests. Phase 1
-stays frozen unless a defect is found.
+- Versioned SQLite schema and migrations.
+- Repository contracts and Drift implementations.
+- Pre-upgrade backups, file guard and integrity diagnostics.
+- Document numbering foundation.
+
+Still excluded until later phases:
+
+- Login, user records or approval workflow.
+- Company, customer, supplier and product records.
+- Purchases, sales, stock, tax filing or financial statements.
+- Cloud sync, automatic backups or reports.
+- Fake dashboard numbers or dummy business records.
+
+Phase 3 adds identity, roles and approvals. Phase 4 adds company and master data.
+Phase 5 adds purchases and sales. Each phase must be complete, tested and
+documented before the next starts.

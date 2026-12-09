@@ -79,8 +79,8 @@ final class AppLocalizations {
       _pick('Search modules and actions', 'मॉड्यूल्स आणि कृती शोधा');
   String get shellSearchTooltip =>
       _pick('Open command palette', 'कमांड पॅलेट उघडा');
-  String get shellPhaseOneBadge =>
-      _pick('Phase 1 · Foundation', 'टप्पा 1 · पायाभरणी');
+  String get shellPhaseBadge =>
+      _pick('Phase 2 · Data foundation', 'टप्पा 2 · डेटा पाया');
   String get shellLocalWorkspace =>
       _pick('Local workspace', 'स्थानिक कार्यक्षेत्र');
   String get shellLanguage => _pick('Language', 'भाषा');
@@ -121,9 +121,9 @@ final class AppLocalizations {
       _pick('Operations overview', 'कार्यांचा आढावा');
   String get dashboardTitle => _pick('Business overview', 'व्यवसायाचा आढावा');
   String get dashboardSubtitle => _pick(
-    'Phase 1 establishes the financial foundation. Live figures appear '
+    'Phase 2 establishes the local data foundation. Live figures appear '
         'here after posting begins in a later phase.',
-    'टप्पा 1 आर्थिक पाया तयार करतो. पुढील टप्प्यात नोंदी सुरू झाल्यावर '
+    'टप्पा 2 स्थानिक डेटा पाया तयार करतो. पुढील टप्प्यात नोंदी सुरू झाल्यावर '
         'येथे प्रत्यक्ष आकडे दिसतील.',
   );
   String get dashboardHeroEyebrow =>
@@ -155,32 +155,32 @@ final class AppLocalizations {
   String get dashboardKpiCashBank => _pick('Cash & bank', 'रोख आणि बँक');
 
   String get dashboardChecklistTitle =>
-      _pick('Phase 1 verification', 'टप्पा 1 पडताळणी');
+      _pick('Phase 2 verification', 'टप्पा 2 पडताळणी');
   String get dashboardChecklistSubtitle => _pick(
-    'Foundation items completed in this delivery.',
-    'या डिलिव्हरीमध्ये पूर्ण झालेले पायाभूत मुद्दे.',
+    'Local database items completed in this delivery.',
+    'या डिलिव्हरीमध्ये पूर्ण झालेले स्थानिक डेटाबेस मुद्दे.',
   );
   String checklistProgress(int done, int total) =>
       _pick('$done of $total complete', '$total पैकी $done पूर्ण');
   String get dashboardChecklistOne => _pick(
-    'Clean Architecture monorepo with shared core and design packages',
-    'सामायिक कोअर आणि डिझाइन पॅकेजसह क्लीन आर्किटेक्चर मोनोरेपो',
+    'Versioned SQLite database with forward-only migrations',
+    'फक्त-पुढे जाणाऱ्या मायग्रेशन्ससह आवृत्तीबद्ध SQLite डेटाबेस',
   );
   String get dashboardChecklistTwo => _pick(
-    'Premium responsive theme for Windows, tablet and Android',
-    'विंडोज, टॅब्लेट आणि अँड्रॉइडसाठी प्रीमियम रिस्पॉन्सिव्ह थीम',
+    'Safety backup taken before every schema upgrade',
+    'प्रत्येक स्कीमा अपग्रेडपूर्वी सुरक्षा बॅकअप',
   );
   String get dashboardChecklistThree => _pick(
-    'Bilingual shell with English and Marathi',
-    'इंग्रजी आणि मराठीसह द्विभाषिक शेल',
+    'Repository implementations behind domain contracts',
+    'डोमेन करारांमागे रिपॉझिटरी अंमलबजावणी',
   );
   String get dashboardChecklistFour => _pick(
-    'Money, GST and financial-year domain tested in isolation',
-    'मनी, जीएसटी आणि आर्थिक वर्ष डोमेनची स्वतंत्र चाचणी',
+    'Data-preserving reopen and migration tests',
+    'डेटा टिकवणाऱ्या पुनर्उघडणी आणि मायग्रेशन चाचण्या',
   );
   String get dashboardChecklistFive => _pick(
-    'Branded Windows and Android targets',
-    'ब्रँडेड विंडोज आणि अँड्रॉइड टार्गेट्स',
+    'On-device integrity diagnostics in English and Marathi',
+    'इंग्रजी आणि मराठीत उपकरणावरील अखंडता निदान',
   );
 
   String get dashboardRoadmapTitle => _pick('What comes next', 'पुढे काय');
@@ -189,14 +189,6 @@ final class AppLocalizations {
         'begins.',
     'प्रत्येक टप्पा पूर्ण आणि चाचणी केलेली कार्यक्षमता देतो, तेव्हाच पुढील '
         'टप्पा सुरू होतो.',
-  );
-  String get dashboardRoadmapPhase2Title =>
-      _pick('Offline database & migrations', 'ऑफलाइन डेटाबेस आणि मायग्रेशन्स');
-  String get dashboardRoadmapPhase2Body => _pick(
-    'SQLite with Drift, repository implementations and migrations that '
-        'preserve existing data.',
-    'SQLite आणि Drift, रिपॉझिटरी अंमलबजावणी आणि विद्यमान डेटा टिकवणारी '
-        'मायग्रेशन्स.',
   );
   String get dashboardRoadmapPhase3Title =>
       _pick('Identity, roles & approvals', 'ओळख, भूमिका आणि मंजुरी');
@@ -220,17 +212,25 @@ final class AppLocalizations {
     'Invoices, returns, batch stock movement and outstanding tracking.',
     'बीजके, परतावे, बॅचनिहाय साठा हालचाल आणि बाकी नोंद.',
   );
+  String get dashboardRoadmapPhase6Title =>
+      _pick('Inventory & warehouses', 'साठा आणि गोदामे');
+  String get dashboardRoadmapPhase6Body => _pick(
+    'Weighted-average stock across KG, pieces and bags, with godown '
+        'transfers and audited adjustments.',
+    'किलो, नग आणि पोतींसाठी भारित सरासरी साठा, गोदाम बदली आणि ऑडिट केलेले '
+        'समायोजन.',
+  );
 
   String get dashboardWorkspaceTitle =>
       _pick('This workspace', 'हे कार्यक्षेत्र');
   String get dashboardWorkspacePlatform => _pick('Platform', 'प्लॅटफॉर्म');
   String get dashboardWorkspaceStorage => _pick('Storage', 'साठवण');
   String get dashboardWorkspaceStorageValue =>
-      _pick('Local preferences only', 'फक्त स्थानिक प्राधान्ये');
+      _pick('On-device SQLite', 'उपकरणावरील SQLite');
   String get dashboardWorkspaceData =>
       _pick('Operational data', 'व्यवहार डेटा');
   String get dashboardWorkspaceDataValue =>
-      _pick('None recorded yet', 'अद्याप नोंद नाही');
+      _pick('No business records yet', 'अजून व्यवसाय नोंदी नाहीत');
   String get dashboardWorkspaceSync => _pick('Cloud sync', 'क्लाउड सिंक');
   String get dashboardWorkspaceSyncValue =>
       _pick('Not configured', 'कॉन्फिगर केलेले नाही');
@@ -260,10 +260,10 @@ final class AppLocalizations {
     'वेगळा शोध शब्द किंवा फिल्टर वापरून पहा.',
   );
   String get modulesNote => _pick(
-    'Only the dashboard is live in Phase 1. Every other card opens an '
-        'honest delivery plan.',
-    'टप्पा 1 मध्ये फक्त डॅशबोर्ड सक्रिय आहे. इतर प्रत्येक कार्ड प्रामाणिक '
-        'अंमलबजावणी योजना उघडते.',
+    'Only the dashboard is live. Every other card opens an honest delivery '
+        'plan.',
+    'फक्त डॅशबोर्ड सक्रिय आहे. इतर प्रत्येक कार्ड प्रामाणिक अंमलबजावणी योजना '
+        'उघडते.',
   );
   String moduleCount(int shown, int total) =>
       _pick('$shown of $total modules', '$total पैकी $shown मॉड्यूल्स');
@@ -310,8 +310,8 @@ final class AppLocalizations {
   String get moduleDetailNotFoundTitle =>
       _pick('Module not found', 'मॉड्यूल सापडले नाही');
   String get moduleDetailNotFoundBody => _pick(
-    'This module ID is not part of the Phase 1 catalogue.',
-    'हा मॉड्यूल आयडी टप्पा 1 कॅटलॉगचा भाग नाही.',
+    'This module ID is not part of the catalogue.',
+    'हा मॉड्यूल आयडी कॅटलॉगचा भाग नाही.',
   );
 
   // Settings ----------------------------------------------------------------
@@ -319,10 +319,10 @@ final class AppLocalizations {
   String get settingsEyebrow => _pick('Workspace', 'कार्यक्षेत्र');
   String get settingsTitle => _pick('Settings', 'सेटिंग्ज');
   String get settingsSubtitle => _pick(
-    'Appearance, language and device details. Preferences are stored '
-        'locally on this device.',
-    'स्वरूप, भाषा आणि उपकरण तपशील. प्राधान्ये या उपकरणावर स्थानिकपणे '
-        'साठवली जातात.',
+    'Appearance, language, local database health and device details. '
+        'Preferences and business records stay on this device.',
+    'स्वरूप, भाषा, स्थानिक डेटाबेस आरोग्य आणि उपकरण तपशील. प्राधान्ये व '
+        'व्यवसाय नोंदी या उपकरणावरच राहतात.',
   );
   String get settingsAppearanceTitle => _pick('Appearance', 'स्वरूप');
   String get settingsAppearanceBody => _pick(
@@ -347,19 +347,51 @@ final class AppLocalizations {
       _pick('Marathi interface', 'मराठी इंटरफेस');
   String get settingsWorkspaceTitle => _pick('This device', 'हे उपकरण');
   String get settingsWorkspaceBody => _pick(
-    'Read-only details for the Phase 1 workspace.',
-    'टप्पा 1 कार्यक्षेत्राचे फक्त-वाचन तपशील.',
+    'Read-only support details for this workspace.',
+    'या कार्यक्षेत्राचे फक्त-वाचन सहाय्य तपशील.',
   );
   String get settingsVersionLabel => _pick('App version', 'अ‍ॅप आवृत्ती');
   String get settingsPlatformLabel => _pick('Platform', 'प्लॅटफॉर्म');
-  String get settingsStorageLabel =>
-      _pick('Preference storage', 'प्राधान्य साठवण');
-  String get settingsStorageValue =>
-      _pick('On-device (SharedPreferences)', 'डिव्हाइसवर (SharedPreferences)');
-  String get settingsDatabaseLabel =>
-      _pick('Business database', 'व्यवसाय डेटाबेस');
-  String get settingsDatabaseValue =>
-      _pick('Provisioned in Phase 2', 'टप्पा 2 मध्ये तयार होईल');
+  String get settingsStorageTitle => _pick('Local database', 'स्थानिक डेटाबेस');
+  String get settingsStorageBody => _pick(
+    'SQLite stores this workspace on the device. Business data stays '
+        'offline and is never uploaded.',
+    'SQLite हे कार्यक्षेत्र उपकरणावर साठवते. व्यवसाय डेटा ऑफलाइन राहतो आणि '
+        'कधीही अपलोड होत नाही.',
+  );
+  String get settingsStorageHealthy => _pick('Healthy', 'निरोगी');
+  String get settingsStorageAttention =>
+      _pick('Needs attention', 'लक्ष आवश्यक');
+  String get settingsStorageSchema => _pick('Schema version', 'स्कीमा आवृत्ती');
+  String get settingsStorageEngine => _pick('SQLite engine', 'SQLite इंजिन');
+  String get settingsStorageSize => _pick('Database size', 'डेटाबेस आकार');
+  String get settingsStorageInstallation =>
+      _pick('Installation ID', 'इंस्टॉलेशन आयडी');
+  String get settingsStorageCreated => _pick('Created', 'तयार झाले');
+  String get settingsStorageLastOpened => _pick('Last opened', 'शेवटी उघडले');
+  String get settingsStorageIntegrity => _pick('Integrity', 'अखंडता');
+  String get settingsStorageQuickPassed =>
+      _pick('Quick check passed', 'झटपट तपासणी यशस्वी');
+  String get settingsStorageFullPassed =>
+      _pick('Full check passed', 'संपूर्ण तपासणी यशस्वी');
+  String get settingsStorageFailed =>
+      _pick('Integrity check found issues', 'अखंडता तपासणीत समस्या आढळल्या');
+  String get settingsStorageVerify =>
+      _pick('Run full integrity check', 'संपूर्ण अखंडता तपासणी करा');
+  String get settingsStorageRefresh =>
+      _pick('Retry health check', 'आरोग्य तपासणी पुन्हा करा');
+  String get settingsStorageLoading =>
+      _pick('Checking the local database…', 'स्थानिक डेटाबेस तपासत आहे…');
+  String get settingsStorageError => _pick(
+    'The local database health check could not run.',
+    'स्थानिक डेटाबेस आरोग्य तपासणी चालवता आली नाही.',
+  );
+  String storageCheckedAt(String value) =>
+      _pick('Checked $value', '$value रोजी तपासले');
+  String get settingsStorageForeignKeysDisabled => _pick(
+    'Foreign key enforcement is disabled.',
+    'फॉरेन की अंमलबजावणी बंद आहे.',
+  );
   String get settingsPhaseNote => _pick(
     'Company setup and broader workspace controls arrive in Phase 4.',
     'कंपनी सेटअप आणि अधिक कार्यक्षेत्र नियंत्रणे टप्पा 4 मध्ये येतील.',
@@ -367,10 +399,10 @@ final class AppLocalizations {
   String get settingsResetTitle =>
       _pick('Reset preferences', 'प्राधान्ये रीसेट करा');
   String get settingsResetBody => _pick(
-    'Restore the system theme and English language. Phase 1 stores no '
-        'business data to delete.',
-    'सिस्टम थीम आणि इंग्रजी भाषा पुनर्संचयित करा. टप्पा 1 मध्ये हटवण्यासारखा '
-        'व्यवसाय डेटा नाही.',
+    'Restore the system theme and English language. Business records and '
+        'the local database are not deleted.',
+    'सिस्टम थीम आणि इंग्रजी भाषा पुनर्संचयित करा. व्यवसाय नोंदी आणि स्थानिक '
+        'डेटाबेस हटवले जात नाहीत.',
   );
   String get settingsResetAction =>
       _pick('Reset preferences', 'प्राधान्ये रीसेट करा');

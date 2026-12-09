@@ -1,7 +1,7 @@
 name: dry_coconut_erp
 description: Offline-first dry coconut wholesale trading ERP for Windows and Android.
 publish_to: "none"
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.9.0
@@ -13,11 +13,16 @@ dependencies:
     sdk: flutter
   erp_core:
     path: ../../packages/erp_core
+  erp_data:
+    path: ../../packages/erp_data
   erp_ui:
     path: ../../packages/erp_ui
   flutter_riverpod: 2.6.1
   go_router: 16.1.0
+  path: 1.9.1
+  path_provider: 2.1.5
   shared_preferences: 2.5.3
+  sqlite3_flutter_libs: 0.5.42
   window_manager: 0.5.1
 
 dev_dependencies:

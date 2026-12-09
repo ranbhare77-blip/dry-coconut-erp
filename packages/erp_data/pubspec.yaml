@@ -1,0 +1,19 @@
+name: erp_data
+description: SQLite persistence for the Dry Coconut ERP, built on Drift.
+version: 0.1.0
+publish_to: "none"
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  erp_core:
+    path: ../erp_core
+  drift: 2.31.0
+  sqlite3: 2.9.4
+
+dev_dependencies:
+  build_runner: 2.7.1
+  drift_dev: 2.31.0
+  flutter_lints: ^6.0.0
+  test: 1.30.0

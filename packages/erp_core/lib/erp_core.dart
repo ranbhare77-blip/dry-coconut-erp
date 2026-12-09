@@ -10,3 +10,6 @@ export 'src/accounting/gstin.dart';
 export 'src/accounting/money.dart';
 export 'src/common/result.dart';
 export 'src/identity/permissions.dart';
+export 'src/storage/document_sequence.dart';
+export 'src/storage/storage_diagnostics.dart';
+export 'src/storage/workspace_metadata.dart';

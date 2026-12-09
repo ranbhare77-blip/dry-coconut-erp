@@ -6,12 +6,14 @@ An offline-first trading and accounting workspace for a dry coconut wholesale
 business, built as one adaptive Flutter application for **Windows** and
 **Android**.
 
-**Current delivery: Phase 1 — Foundation.** Phase 1 builds the architecture,
-design system, bilingual shell, domain primitives and verified platform targets.
-It does not pretend to post transactions yet. Every financial figure in the app
-is deliberately blank until the transactional phases are delivered.
+**Current delivery: Phase 2 — Local data foundation.** Phase 1 built the
+architecture, design system, bilingual shell and domain primitives. Phase 2
+adds the versioned SQLite database, data-preserving migrations, repository
+implementations and on-device integrity diagnostics. Business modules are not
+pretended: every financial figure stays blank until the transactional phases
+are delivered.
 
-[![Phase 1 verification](https://github.com/ranbhare77-blip/dry-coconut-erp/actions/workflows/phase1-verification.yml/badge.svg)](https://github.com/ranbhare77-blip/dry-coconut-erp/actions/workflows/phase1-verification.yml)
+[![Verification](https://github.com/ranbhare77-blip/dry-coconut-erp/actions/workflows/verification.yml/badge.svg)](https://github.com/ranbhare77-blip/dry-coconut-erp/actions/workflows/verification.yml)
 
 ## Why this shape
 
@@ -21,35 +23,45 @@ kilogram-to-piece ratio changes with grade, lot and packing. The application
 therefore treats each unit as its own recorded quantity. No fixed conversion is
 assumed anywhere.
 
-Two other rules are fixed from the start:
+Three other rules are fixed from the start:
 
 - Money is stored and computed as **integer paise**, never floating point.
-- Every financial module will be delivered with database migrations, validation,
-  tests and permission checks before it is marked available.
+- Every financial module ships with migrations, validation, tests and permission
+  checks before it is marked available.
+- Business data lives on the device. The app works without a network and never
+  fabricates records to fill a screen.
 
-## What Phase 1 delivers
+## What Phase 2 delivers
 
-- A single adaptive application for Windows 10/11 and Android (phone and tablet).
-- A three-package monorepo: `erp_core` (pure Dart domain), `erp_ui` (design
-  system), and `dry_coconut_erp` (application).
-- A premium white / charcoal / orange theme with light, dark and system modes.
-- English and Marathi interfaces with persisted language choice.
-- Responsive navigation: dark sidebar on desktop, icon rail on medium windows,
-  bottom navigation on phones.
-- A production-honest dashboard: financial year, zero-value KPI cards, a Phase 1
-  verification checklist and a delivery roadmap.
-- A searchable catalogue of all thirty planned ERP modules, each opening an
-  honest delivery plan instead of an empty fake screen.
-- A command palette (`Ctrl+K` / `Cmd+K`) for pages, modules and quick actions.
-- Settings for theme, language and safe preference reset.
-- Domain primitives with tests: exact money, GSTIN validation, GST computation,
-  April–March financial years, typed failures and role permissions.
-- Branded launcher icons, Windows resources, splash screens and bundled fonts.
-- GitHub Actions that verify formatting, analysis, tests, the Android debug APK
-  and a Windows release build.
+- A **pure Dart `erp_data` package** built on Drift 2.31 and SQLite, with the
+  schema isolated from application code.
+- Versioned schema **v2**: workspace metadata plus financial-year document
+  sequences.
+- A tested **schema v1 → v2 migration** that preserves every existing row and
+  records the upgrade in the database.
+- A **pre-upgrade file backup** written and length-verified in `backups/` before
+  Drift runs any migration.
+- A **file guard** that refuses foreign SQLite files, unversioned files with user
+  tables, and databases created by a newer app build.
+- WAL journaling, `synchronous = FULL`, foreign keys and a busy timeout for
+  durable local accounting writes.
+- **Atomic, gap-free document numbering** per document type and financial year,
+  proven by concurrent allocation tests.
+- Stable workspace identity (installation UUID, created and last-opened times)
+  stored in SQLite.
+- A read-only **Local database** card in Settings with schema version, SQLite
+  version, journal mode, file size, installation ID and a full integrity check
+  in English and Marathi.
+- 35 new persistence and domain tests, plus a widget test for the storage card.
 
-Phase 1 deliberately has **no business data**, **no database**, **no login** and
-**no cloud dependency**. Those are separate phases, planned below.
+Phase 2 deliberately has **no customer, product, purchase or sales screens**.
+Those are Phase 4 and Phase 5. The database currently stores only the
+foundation needed to build them safely.
+
+Phase 1 remains delivered: the three-package monorepo, premium white / charcoal
+/ orange theme, adaptive Windows/Android shell, English and Marathi interfaces,
+searchable 30-module catalogue, command palette, startup error screen, and
+tested money, GST, GSTIN, financial-year and permission primitives.
 
 ## Quick start
 
@@ -61,6 +73,7 @@ Phase 1 deliberately has **no business data**, **no database**, **no login** and
 | Dart | **3.9** (bundled with Flutter) |
 | Windows build host | Windows 10/11 + Visual Studio 2022 with “Desktop development with C++” |
 | Android build host | Android SDK, platform 36, JDK 17 |
+| Linux test host | SQLite development library (`libsqlite3-dev`) for `erp_data` tests |
 | Git | any recent version |
 
 ```bash
@@ -109,7 +122,7 @@ Or from the repository root:
 
 ## Tests and analysis
 
-Run the full Phase 1 gate:
+Run the full Phase 2 gate:
 
 ```bash
 ./scripts/verify.sh
@@ -124,6 +137,13 @@ dart pub get
 dart analyze
 dart test
 
+# SQLite persistence
+cd ../erp_data
+dart pub get
+dart run build_runner build --delete-conflicting-outputs
+dart analyze
+dart test        # needs libsqlite3 on Linux
+
 # Shared design system
 cd ../erp_ui
 flutter pub get
@@ -137,10 +157,18 @@ flutter analyze
 flutter test
 ```
 
-CI runs those gates on Flutter 3.35.1 and then builds:
+On Linux, install the SQLite development library once:
+
+```bash
+sudo apt-get install libsqlite3-dev
+```
+
+CI runs those gates on Flutter 3.35.1, regenerates Drift code and fails on any
+diff, then builds:
 
 ```bash
 flutter build apk --debug
+flutter build apk --release --split-per-abi
 flutter build windows --release
 ```
 
@@ -156,6 +184,10 @@ flutter build windows --release
 # Android debug APK
 flutter build apk --debug
 # build/app/outputs/flutter-apk/app-debug.apk
+
+# Sideloadable release APKs, one per ABI
+flutter build apk --release --split-per-abi
+# build/app/outputs/flutter-apk/app-<abi>-release.apk
 ```
 
 Android release signing is intentionally not committed. The template currently
@@ -163,10 +195,26 @@ falls back to debug signing for local release experiments; configure a private
 keystore through `android/key.properties` (ignored by Git) before distributing a
 release. See `docs/architecture.md`.
 
+## Local database
+
+The workspace database is created under the platform application-support
+directory as `dry_coconut_erp.sqlite`. On Android this is inside the app's
+private storage; on Windows it is under the user's application data folder.
+
+- Schema version: **2**.
+- Journal mode: **WAL** with `synchronous = FULL`.
+- Ownership: SQLite `application_id = 0x44434552`.
+- Upgrades: forward-only, with a verified copy in `backups/` first.
+- Rollback: restore the pre-upgrade backup manually while the app is closed. The
+  full procedure is in [docs/phase-2.md](docs/phase-2.md).
+
+Open **Settings → Local database** to run a quick check, trigger a full
+`integrity_check`, and read the read-only storage diagnostics.
+
 ## Environment
 
-Phase 1 reads **no environment variables** and makes no network calls. The
-`.env.example` file only reserves names for later phases. No secret is ever
+The application reads **no environment variables** and makes no network calls.
+The `.env.example` file only reserves names for later phases. No secret is ever
 committed; `.env`, `key.properties` and keystores are ignored.
 
 ## Repository layout
@@ -176,7 +224,7 @@ dry-coconut-erp/
 ├── apps/
 │   └── dry_coconut_erp/        # Windows + Android application
 │       ├── lib/
-│       │   ├── main.dart       # bootstrap, window setup, preferences
+│       │   ├── main.dart       # bootstrap, window setup, database open
 │       │   └── src/
 │       │       ├── app/        # MaterialApp, GoRouter, error screens
 │       │       ├── core/       # config and native window service
@@ -185,27 +233,29 @@ dry-coconut-erp/
 │       ├── android/
 │       ├── windows/
 │       ├── assets/fonts/       # bundled Manrope + Noto Sans Devanagari
-│       └── test/               # widget and settings tests
+│       └── test/               # widget, settings and storage tests
 ├── packages/
-│   ├── erp_core/               # pure Dart accounting primitives
+│   ├── erp_core/               # pure Dart domain and storage contracts
+│   ├── erp_data/               # Drift schema, migrations, SQLite repositories
 │   └── erp_ui/                 # brand theme, components, responsive layout
 ├── docs/
 │   ├── architecture.md
-│   └── phase-1.md
+│   ├── phase-1.md
+│   └── phase-2.md
 ├── scripts/                    # verify and run helpers
-└── .github/workflows/          # Phase 1 CI
+└── .github/workflows/          # verification, Android and Windows CI
 ```
 
 ## Screens and behaviour
 
-| Area | Phase 1 behaviour |
+| Area | Current behaviour |
 | --- | --- |
-| Dashboard | Financial year, zeroed KPIs marked “No posted activity”, completed foundation checklist and roadmap. No sample numbers. |
+| Dashboard | Financial year, zeroed KPIs marked “No posted activity”, Phase 2 verification checklist and roadmap. No sample numbers. |
 | Module catalogue | All 30 modules, search, availability filters, phase badges; planned modules open their delivery plan. |
 | Navigation | Desktop sidebar, medium rail, mobile bottom bar; planned destinations are visibly locked. |
 | Command palette | `Ctrl+K` / `Cmd+K`; search pages and modules; Enter opens the first result; theme and language actions. |
-| Settings | System/light/dark theme, English/Marathi, device details, confirmed preference reset. |
-| Startup failure | A real error screen with retry and copyable technical details instead of a broken window. |
+| Settings | System/light/dark theme, English/Marathi, live local database diagnostics, device details, confirmed preference reset. |
+| Startup failure | A real error screen with retry and copyable technical details; a database that cannot open is never bypassed silently. |
 
 ## Business domain guardrails
 
@@ -217,6 +267,8 @@ dry-coconut-erp/
   balanced to the paise; IGST is used for inter-state supply.
 - **GSTIN:** Format, state-code and mod-36 checksum validation are tested.
 - **Financial year:** 1 April to 31 March, with an exclusive 1 April end boundary.
+- **Document numbers:** Allocated atomically, scoped to a document type and
+  financial year, and never reset by a later ensure call.
 - **Permissions:** Default owner/accountant/staff permission sets exist now. The
   server will remain the final authority once authentication arrives.
 
@@ -225,7 +277,7 @@ dry-coconut-erp/
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Foundation, shell, design system, domain primitives, CI | Delivered |
-| 2 | SQLite + Drift database, migrations, repository implementations | Planned |
+| 2 | SQLite + Drift database, migrations, repository implementations | Delivered |
 | 3 | Identity, roles, approvals | Planned |
 | 4 | Company, customers, suppliers, products | Planned |
 | 5 | Purchases, sales, returns | Planned |
@@ -241,6 +293,7 @@ Each phase must be complete, tested and documented before the next starts.
 
 - [Architecture and decisions](docs/architecture.md)
 - [Phase 1 delivery and manual smoke test](docs/phase-1.md)
+- [Phase 2 persistence, migrations and rollback](docs/phase-2.md)
 
 ## Fonts
 

@@ -130,6 +130,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('settings shows live local database diagnostics', (tester) async {
+    final storage = FakeStorageDiagnosticsRepository();
+    await pumpErpApp(tester, storageRepository: storage);
+
+    await tester.tap(find.byKey(const ValueKey<String>('nav-settings')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('storage-card')), findsOneWidget);
+    expect(find.byKey(const Key('storage-schema')), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text(testWorkspaceMetadata.installationId), findsOneWidget);
+    expect(storage.inspectCalls, 1);
+
+    await tester.ensureVisible(
+      find.byKey(const Key('storage-integrity-button')),
+    );
+    await tester.tap(find.byKey(const Key('storage-integrity-button')));
+    await tester.pumpAndSettle();
+
+    expect(storage.verifyCalls, 1);
+    expect(
+      find.textContaining(
+        AppLocalizations.of(
+          tester.element(find.byKey(const Key('settings-page'))),
+        ).settingsStorageFullPassed,
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Ctrl+K opens the palette and Enter opens the first result', (
     tester,
   ) async {

@@ -313,7 +313,7 @@ class _TopBar extends StatelessWidget {
               const Spacer(),
               if (showPhaseBadge) ...<Widget>[
                 AppBadge(
-                  label: l10n.shellPhaseOneBadge,
+                  label: l10n.shellPhaseBadge,
                   tone: AppBadgeTone.orange,
                   icon: Icons.bolt_rounded,
                 ),
@@ -843,7 +843,7 @@ class _LocalWorkspaceCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  l10n.shellPhaseOneBadge,
+                  l10n.shellPhaseBadge,
                   style: AppTypography.style(
                     size: 9.5,
                     weight: FontWeight.w500,

@@ -674,12 +674,6 @@ class _RoadmapSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final phases = <_RoadmapData>[
       _RoadmapData(
-        phase: 2,
-        title: l10n.dashboardRoadmapPhase2Title,
-        body: l10n.dashboardRoadmapPhase2Body,
-        icon: Icons.storage_rounded,
-      ),
-      _RoadmapData(
         phase: 3,
         title: l10n.dashboardRoadmapPhase3Title,
         body: l10n.dashboardRoadmapPhase3Body,
@@ -696,6 +690,12 @@ class _RoadmapSection extends StatelessWidget {
         title: l10n.dashboardRoadmapPhase5Title,
         body: l10n.dashboardRoadmapPhase5Body,
         icon: Icons.receipt_long_outlined,
+      ),
+      _RoadmapData(
+        phase: 6,
+        title: l10n.dashboardRoadmapPhase6Title,
+        body: l10n.dashboardRoadmapPhase6Body,
+        icon: Icons.inventory_2_outlined,
       ),
     ];
 
