@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../localization/app_localizations.dart';
 import '../localization/formatters.dart';
-import '../localization/labels.dart';
 
 /// Renders an async value with honest loading, error and empty states.
 class AsyncPanel<T> extends StatelessWidget {

@@ -1,6 +1,5 @@
 import 'package:dry_coconut_erp/src/app/app_router.dart';
 import 'package:dry_coconut_erp/src/features/settings/application/settings_controller.dart';
-import 'package:dry_coconut_erp/src/features/settings/application/storage_controller.dart';
 import 'package:dry_coconut_erp/src/localization/app_localizations.dart';
 import 'package:erp_core/erp_core.dart';
 import 'package:erp_data/erp_data.dart';
